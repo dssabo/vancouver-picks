@@ -141,7 +141,8 @@ main{padding:14px 0 80px}
 .ph.city-Either{background:linear-gradient(135deg,#7a4fa0,#47305e)}
 .ph .tile{position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;opacity:.9}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ph img{opacity:0;transition:opacity .9s ease}.ph img.on{opacity:1}
+.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph img,.ph video{opacity:0;transition:opacity .9s ease}.ph img.on,.ph video.on{opacity:1}
 .ph .ttl{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78))}
 .ph .ttl h3{margin:0;color:#fff;font-size:1.2rem;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .pbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -159,6 +160,7 @@ main{padding:14px 0 80px}
 .gb.map img{object-fit:contain;background:#ece9e4}
 .gcap{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:1px 7px;font-size:.72rem}
 #lb{position:fixed;inset:0;z-index:100;background:rgba(10,15,18,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:48px 12px 56px}
+#lb video{max-width:96vw;max-height:calc(100vh - 120px);border-radius:8px;background:#000}
 #lb img{max-width:96vw;max-height:calc(100vh - 120px);object-fit:contain;border-radius:8px}
 .lb-x{position:absolute;top:10px;right:12px;min-width:44px;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:1.2rem;cursor:pointer}
 .lb-n{position:absolute;top:50%;transform:translateY(-50%);min-width:48px;min-height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:2rem;cursor:pointer}
@@ -673,10 +675,18 @@ var PHOTOS = {"sea-aquarium": ["Seattle Aquarium, 1.JPG", 0], "sea-pacsci": ["Pa
 
 var openInfo = {};
 /* PHOTOS[id] = list of [file, illustrative, caption, kind]. file is a Wikimedia Commons name, or "photos/x.jpg" in this repo. kind "map" = not used as the cover. Old single entries [file, ill] are wrapped below. */
-PHOTOS["van-market"] = [["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
+PHOTOS["van-market"] = [["photos/van-market.mp4", 0, "Vancouver Christmas Market promo video (from the official site)", "video"], ["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
 Object.keys(PHOTOS).forEach(function(k){ if (typeof PHOTOS[k][0] === "string") PHOTOS[k] = [PHOTOS[k]]; });
 var PHOTO_BASE = /\/preview(\/|\/index\.html)?$/.test(location.pathname) ? "../" : "";
 function isLocal(p){ return p[0].indexOf("photos/") === 0; }
+function posterOf(p){ return PHOTO_BASE + p[0].replace(/\.mp4$/, "-poster.jpg"); }
+function mkVideo(p, controls){
+  var v = el("video",{src:photoSrc(p), poster:posterOf(p), loop:"", playsinline:"", preload:"metadata"});
+  v.muted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  if (controls) v.controls = true;
+  return v;
+}
+function reduced(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function photoSrc(p, w){ return isLocal(p) ? PHOTO_BASE + p[0] : photoUrl(p[0], w); }
 function photoUrl(f, w){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=" + w; }
 function heroOf(it){ var l = PHOTOS[it.id] || []; for (var i = 0; i < l.length; i++) if (l[i][3] !== "map") return l[i]; return null; }
@@ -693,7 +703,7 @@ setInterval(function(){
   if (document.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   var seen = {};
   document.querySelectorAll(".ph[data-id]").forEach(function(box){
-    var imgs = box.querySelectorAll("img"); if (imgs.length < 2) return;
+    var imgs = box.querySelectorAll("img,video"); if (imgs.length < 2) return;
     var id = box.getAttribute("data-id");
     if (!seen[id]){ slideIdx[id] = (slideIdx[id] || 0) + 1; seen[id] = 1; }
     var k = slideIdx[id] % imgs.length;
@@ -706,8 +716,13 @@ function photoBox(it){
   var box = el("div",{class:"ph city-" + it.c,"data-id":it.id}, el("div",{class:"tile",text:tileIcon(it)}));
   var start = (slideIdx[it.id] || 0) % Math.max(covers.length, 1);
   covers.forEach(function(p, i){
+    if (p[3] === "video"){
+      var v = mkVideo(p); v.className = i === start ? "on" : ""; if (!reduced()){ v.autoplay = true; v.setAttribute("autoplay", ""); v.play && v.play().catch(function(){}); }
+      v.addEventListener("error", function(){ v.remove(); var r = box.querySelector("img,video"); if (r) r.classList.add("on"); });
+      box.append(v); return;
+    }
     var img = el("img",{src:photoSrc(p, 800), alt:"", loading:"lazy", decoding:"async", class:i === start ? "on" : ""});
-    img.addEventListener("error", function(){ var was = img.classList.contains("on"); img.remove(); if (was){ var r = box.querySelector("img"); if (r) r.classList.add("on"); } });
+    img.addEventListener("error", function(){ var was = img.classList.contains("on"); img.remove(); if (was){ var r = box.querySelector("img,video"); if (r) r.classList.add("on"); } });
     box.append(img);
   });
   var f = covers[0];
@@ -732,9 +747,9 @@ function galleryFor(it){
   var g = el("div",{class:"gal",role:"group","aria-label":"Photos of " + it.title});
   l.forEach(function(p, i){
     var b = el("button",{type:"button",class:"gb" + (p[3] === "map" ? " map" : ""),"aria-label":(p[2] || "Photo " + (i+1)) + " (tap to enlarge)",onclick:function(){ openLb(l, i); }});
-    var im = el("img",{src:photoSrc(p, 400), alt:"", loading:"lazy", decoding:"async"});
+    var im = el("img",{src:p[3] === "video" ? posterOf(p) : photoSrc(p, 400), alt:"", loading:"lazy", decoding:"async"});
     im.addEventListener("error", function(){ b.remove(); });
-    b.append(im); if (p[3] === "map") b.append(el("span",{class:"gcap",text:"Map"}));
+    b.append(im); if (p[3] === "map") b.append(el("span",{class:"gcap",text:"Map"})); if (p[3] === "video") b.append(el("span",{class:"gcap",text:"▶ Video"}));
     g.append(b);
   });
   return g;
@@ -748,7 +763,8 @@ function renderLb(){
   o.textContent = "";
   var p = lb.l[lb.i], n = lb.l.length;
   o.append(el("button",{type:"button",class:"lb-x","aria-label":"Close",onclick:closeLb,text:"✕"}));
-  o.append(el("img",{src:photoSrc(p, 1600), alt:p[2] || ""}));
+  if (p[3] === "video"){ var lv = mkVideo(p, true); lv.autoplay = true; lv.setAttribute("autoplay", ""); o.append(lv); lv.play && lv.play().catch(function(){}); }
+  else o.append(el("img",{src:photoSrc(p, 1600), alt:p[2] || ""}));
   o.append(el("div",{class:"lb-cap",text:(p[2] || (p[1] ? "Illustrative photo" : "")) + (n > 1 ? "   " + (lb.i+1) + " / " + n : "")}));
   if (n > 1){
     o.append(el("button",{type:"button",class:"lb-n lb-prev","aria-label":"Previous",onclick:function(e){ e.stopPropagation(); lb.i = (lb.i + n - 1) % n; renderLb(); },text:"‹"}));
