@@ -151,6 +151,18 @@ main{padding:14px 0 80px}
 .morebtn{border:0;background:transparent;color:var(--accent);font-weight:600;font-size:.95rem;padding:8px 2px;cursor:pointer;text-align:left;min-height:40px}
 .more{border-top:1px solid var(--line);padding-top:8px}
 .credit{font-size:.75rem;color:var(--muted)}
+.phn{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:600}
+.gal{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 0 8px;-webkit-overflow-scrolling:touch}
+.gb{position:relative;flex:0 0 auto;width:140px;aspect-ratio:16/10;padding:0;border:0;border-radius:10px;overflow:hidden;background:#274b54;cursor:zoom-in}
+.gb img{width:100%;height:100%;object-fit:cover;display:block}
+.gb.map img{object-fit:contain;background:#ece9e4}
+.gcap{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:1px 7px;font-size:.72rem}
+#lb{position:fixed;inset:0;z-index:100;background:rgba(10,15,18,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:48px 12px 56px}
+#lb img{max-width:96vw;max-height:calc(100vh - 120px);object-fit:contain;border-radius:8px}
+.lb-x{position:absolute;top:10px;right:12px;min-width:44px;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:1.2rem;cursor:pointer}
+.lb-n{position:absolute;top:50%;transform:translateY(-50%);min-width:48px;min-height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:2rem;cursor:pointer}
+.lb-prev{left:8px}.lb-next{right:8px}
+.lb-cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#dfe7ea;font-size:.9rem;padding:0 60px}
 .credit a{color:var(--muted)}
 .howto{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.98rem;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .btn.qvbtn,.btn.qv{background:var(--want);border-color:var(--want);color:#fff}
@@ -659,7 +671,14 @@ function pinForm(it, p){
 var PHOTOS = {"sea-aquarium": ["Seattle Aquarium, 1.JPG", 0], "sea-pacsci": ["Pacific Science Center at night 04.jpg", 0], "sea-lanterns": ["Zebra at Woodland Park Zoo, Seattle WA.jpg", 1], "sea-pike": ["Blown Glass for sale in Pike Place Market, Seattle, Washington, 2025.jpg", 0], "sea-chihuly": ["Chihuly Garden and Glass 2014 09.JPG", 1], "sea-burke": ["Raccoon skeleton (Procyon lotor) Burke Museum Seattle.jpg", 1], "van-vandusen": ["Festival of Lights (16077130615).jpg", 0], "van-canyon": ["Canyon Lights 2012 @ Capilano Suspension Bridge (8257318390).jpg", 0], "van-astra": ["Vancouver (BC, Canada), Stanley Park -- 2022 -- 1981.jpg", 1], "van-aquarium": ["Vancouver Aquarium (51683540664).jpg", 0], "van-science": ["Science World, Vancouver, south view 20240901 3.jpg", 0], "van-moa": ["UBC Museum of Anthropology 12.jpg", 0], "van-grouse": ["Grouse Mountain Gondola, Vancouver (205099564).jpg", 0], "van-grouse-ski": ["Grouse mountain (ski runs close up).JPG", 0], "van-robson": ["Robson Square Ice Rink (15899473047).jpg", 0], "van-boxing": ["Roots - Tsawwassen Mills Outlet Shopping Mall (31947866431).jpg", 1], "van-granville": ["Granville Island Market, Vancouver BC (5946441922).jpg", 0], "van-beaty": ["Beaty Biodiversity Museum 1.jpg", 0], "van-grouse-sled": ["Grouse Mountain cable car skyride (44004745374).jpg", 0], "van-gastown": ["Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1836.jpg", 0], "van-seawall": ["Stanley Park, Vancouver (7889964786).jpg", 0], "rt-megazapper": ["Aerial View of Bellingham, Washington.jpg", 1], "van-korean": ["Korean bibimbap at Food Court TST.jpg", 1], "van-maenam": ["Phat Thai kung Chang Khien street stall.jpg", 1], "van-naam": ["Miso Benny at The Naam (8499605980).jpg", 0], "van-minami": ["Lunch at Minami restaurant in Yaletown, Vancouver (15121556250).jpg", 0], "van-miku": ["Aburi Sushi - Jugemu and Shimbashi AUD18 small - by Julia (3723760076).jpg", 1], "van-fannybay": ["Oysters p1040741.jpg", 1], "van-tojo": ["California Sushi mit Kaviar (26545022496).jpg", 1], "van-japadog": ["Food Vendors in Downtown Vancouver - Japadog.jpg", 0], "van-lees": ["Doughnut.jpg", 1], "van-tacofino": ["Tacofino (13500579844).jpg", 0], "van-pajos": ["Fish and chips plate with peas.jpg", 1], "sea-phobac": ["Seattle, November 2022 - 056.jpg", 0], "sea-meskel": ["Injera, Fasting Food, Ethiopia (11286899826).jpg", 1], "sea-jade": ["Jade Garden Restaurant, Seattle, 2024.jpg", 0], "sea-maneki": ["Seattle - NP Hotel - Maneki 02.jpg", 0], "sea-chowder": ["Seattle, WA (2022) - 195.jpg", 0], "sea-ivars": ["Seatttle - Ivar's Fish Bar 01.jpg", 0], "sea-piroshky": ["Piroshky Piroshky, Seattle (4533566587).jpg", 0], "van-medina": ["Cassoulet - Vancouver BC.jpg", 1], "van-revolver": ["Revolver (26337605018).jpg", 0], "van-thomashaas": ["Croissant In Austria.jpg", 1], "sea-anchorhead": ["Anchorhead Coffee, Seattle (2022) - 06.jpg", 0], "sea-zeitgeist": ["December 2022 - Seattle 55.jpg", 0], "sea-lepanier": ["Le Panier, Seattle (2022) - 04.jpg", 0], "sea-stoup": ["February 2024, Seattle, WA - 125.jpg", 0], "sea-fremont": ["Fremont Brewing Company front.jpg", 0], "van-steamworks": ["Steamworks Brewing Company (3663480916).jpg", 0], "rt-mallard": ["Ice cream in cones.jpg", 1]};
 
 var openInfo = {};
+/* PHOTOS[id] = list of [file, illustrative, caption, kind]. file is a Wikimedia Commons name, or "photos/x.jpg" in this repo. kind "map" = not used as the cover. Old single entries [file, ill] are wrapped below. */
+PHOTOS["van-market"] = [["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
+Object.keys(PHOTOS).forEach(function(k){ if (typeof PHOTOS[k][0] === "string") PHOTOS[k] = [PHOTOS[k]]; });
+var PHOTO_BASE = /\/preview(\/|\/index\.html)?$/.test(location.pathname) ? "../" : "";
+function isLocal(p){ return p[0].indexOf("photos/") === 0; }
+function photoSrc(p, w){ return isLocal(p) ? PHOTO_BASE + p[0] : photoUrl(p[0], w); }
 function photoUrl(f, w){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=" + w; }
+function heroOf(it){ var l = PHOTOS[it.id] || []; for (var i = 0; i < l.length; i++) if (l[i][3] !== "map") return l[i]; return null; }
 function photoPage(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_")); }
 function hookOf(it){
   var s = String(it.blurb || ""), m = /^(.*?[.!?])(\s|$)/.exec(s);
@@ -669,13 +688,14 @@ function hookOf(it){
 }
 function tileIcon(it){ return it.t === "eat" ? "🍽️" : it.m === "coffee" ? "☕" : it.m === "brew" ? "🍺" : it.m === "route" ? "🚗" : "📍"; }
 function photoBox(it){
-  var f = PHOTOS[it.id];
+  var f = heroOf(it), n = (PHOTOS[it.id] || []).length;
   var box = el("div",{class:"ph city-" + it.c}, el("div",{class:"tile",text:tileIcon(it)}));
   if (f){
-    var img = el("img",{src:photoUrl(f[0], 800), alt:"", loading:"lazy", decoding:"async"});
+    var img = el("img",{src:photoSrc(f, 800), alt:"", loading:"lazy", decoding:"async"});
     img.addEventListener("error", function(){ img.remove(); });
     box.append(img);
   }
+  if (n > 1 || (n === 1 && !f)) box.append(el("span",{class:"phn",text:"📷 " + n}));
   return box;
 }
 function chipsFor(it, max, p){
@@ -690,8 +710,47 @@ function chipsFor(it, max, p){
   if (p) meta.append(el("span",{class:"tag pin",text:"Pinned "+dayLabel(p.date)+", "+slotLabel(p.slot)}));
   return meta;
 }
+function galleryFor(it){
+  var l = PHOTOS[it.id] || [];
+  if (l.length < 2 && !(l.length === 1 && l[0][3] === "map")) return null;
+  var g = el("div",{class:"gal",role:"group","aria-label":"Photos of " + it.title});
+  l.forEach(function(p, i){
+    var b = el("button",{type:"button",class:"gb" + (p[3] === "map" ? " map" : ""),"aria-label":(p[2] || "Photo " + (i+1)) + " (tap to enlarge)",onclick:function(){ openLb(l, i); }});
+    var im = el("img",{src:photoSrc(p, 400), alt:"", loading:"lazy", decoding:"async"});
+    im.addEventListener("error", function(){ b.remove(); });
+    b.append(im); if (p[3] === "map") b.append(el("span",{class:"gcap",text:"Map"}));
+    g.append(b);
+  });
+  return g;
+}
+var lb = null;
+function openLb(list, i){ lb = {l:list, i:i}; renderLb(); }
+function closeLb(){ lb = null; var o = document.getElementById("lb"); if (o) o.remove(); }
+function renderLb(){
+  var o = document.getElementById("lb");
+  if (!o){ o = el("div",{id:"lb",role:"dialog","aria-modal":"true","aria-label":"Photo viewer"}); document.body.append(o); }
+  o.textContent = "";
+  var p = lb.l[lb.i], n = lb.l.length;
+  o.append(el("button",{type:"button",class:"lb-x","aria-label":"Close",onclick:closeLb,text:"✕"}));
+  o.append(el("img",{src:photoSrc(p, 1600), alt:p[2] || ""}));
+  o.append(el("div",{class:"lb-cap",text:(p[2] || (p[1] ? "Illustrative photo" : "")) + (n > 1 ? "   " + (lb.i+1) + " / " + n : "")}));
+  if (n > 1){
+    o.append(el("button",{type:"button",class:"lb-n lb-prev","aria-label":"Previous",onclick:function(e){ e.stopPropagation(); lb.i = (lb.i + n - 1) % n; renderLb(); },text:"‹"}));
+    o.append(el("button",{type:"button",class:"lb-n lb-next","aria-label":"Next",onclick:function(e){ e.stopPropagation(); lb.i = (lb.i + 1) % n; renderLb(); },text:"›"}));
+  }
+  o.onclick = function(e){ if (e.target === o) closeLb(); };
+}
+document.addEventListener("keydown", function(e){
+  if (!lb) return;
+  if (e.key === "Escape") closeLb();
+  else if (e.key === "ArrowRight" && lb.l.length > 1){ lb.i = (lb.i + 1) % lb.l.length; renderLb(); }
+  else if (e.key === "ArrowLeft" && lb.l.length > 1){ lb.i = (lb.i + lb.l.length - 1) % lb.l.length; renderLb(); }
+  else return;
+  e.stopPropagation(); e.preventDefault();
+}, true);
 function detailsFor(it){
   var box = el("div",{class:"more"},
+    galleryFor(it),
     (hookOf(it) !== it.blurb) ? el("p",{class:"blurb",text:it.blurb}) : null,
     (it.facts && it.facts.length) ? el("ul",{class:"facts"}, it.facts.map(function(f){ return el("li",{text:f}); })) : null,
     el("p",{class:"hrs"}, el("span",{class:"hb "+it.hs,text:HB[it.hs]||HB.u}), it.hrs ? el("span",{text:it.hrs}) : null),
@@ -699,9 +758,11 @@ function detailsFor(it){
   return box;
 }
 function creditFor(it){
-  var f = PHOTOS[it.id];
-  if (!f) return null;
-  return el("div",{class:"credit"}, f[1] ? "Illustrative photo. " : "Photo: ", el("a",{href:photoPage(f[0]),target:"_blank",rel:"noopener noreferrer",text:"Wikimedia Commons"}));
+  var l = (PHOTOS[it.id] || []).filter(function(p){ return !isLocal(p); });
+  if (!l.length) return null;
+  var d = el("div",{class:"credit"}, l.some(function(p){ return p[1]; }) ? "Illustrative photo" + (l.length > 1 ? "s" : "") + ". " : (l.length > 1 ? "Photos: " : "Photo: "));
+  l.forEach(function(p, i){ if (i) d.append(" · "); d.append(el("a",{href:photoPage(p[0]),target:"_blank",rel:"noopener noreferrer",text:"Wikimedia Commons" + (l.length > 1 ? " " + (i+1) : "")})); });
+  return d;
 }
 function card(it){
   var voted = isVoted(it);
