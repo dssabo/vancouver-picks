@@ -675,10 +675,12 @@ var PHOTOS = {"sea-aquarium": ["Seattle Aquarium, 1.JPG", 0], "sea-pacsci": ["Pa
 
 var openInfo = {};
 /* PHOTOS[id] = list of [file, illustrative, caption, kind]. file is a Wikimedia Commons name, or "photos/x.jpg" in this repo. kind "map" = not used as the cover. Old single entries [file, ill] are wrapped below. */
-PHOTOS["van-market"] = [["photos/van-market.mp4", 0, "Vancouver Christmas Market promo video (from the official site)", "video"], ["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
+PHOTOS["van-market"] = [["photos/van-market.mp4", 0, "Video of the market (from the official site)", "video"], ["photos/van-market-2.mp4", 0, "Official promo video (professionally produced, not live footage)", "gvideo"], ["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
 Object.keys(PHOTOS).forEach(function(k){ if (typeof PHOTOS[k][0] === "string") PHOTOS[k] = [PHOTOS[k]]; });
 var PHOTO_BASE = /\/preview(\/|\/index\.html)?$/.test(location.pathname) ? "../" : "";
 function isLocal(p){ return p[0].indexOf("photos/") === 0; }
+function isVid(p){ return p[3] === "video" || p[3] === "gvideo"; }
+function galOnly(p){ return p[3] === "map" || p[3] === "gvideo"; }
 function posterOf(p){ return PHOTO_BASE + p[0].replace(/\.mp4$/, "-poster.jpg"); }
 function mkVideo(p, controls){
   var v = el("video",{src:photoSrc(p), poster:posterOf(p), loop:"", playsinline:"", preload:"metadata"});
@@ -689,7 +691,7 @@ function mkVideo(p, controls){
 function reduced(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function photoSrc(p, w){ return isLocal(p) ? PHOTO_BASE + p[0] : photoUrl(p[0], w); }
 function photoUrl(f, w){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=" + w; }
-function heroOf(it){ var l = PHOTOS[it.id] || []; for (var i = 0; i < l.length; i++) if (l[i][3] !== "map") return l[i]; return null; }
+function heroOf(it){ var l = PHOTOS[it.id] || []; for (var i = 0; i < l.length; i++) if (!galOnly(l[i])) return l[i]; return null; }
 function photoPage(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_")); }
 function hookOf(it){
   var s = String(it.blurb || ""), m = /^(.*?[.!?])(\s|$)/.exec(s);
@@ -712,11 +714,11 @@ setInterval(function(){
 }, 3000);
 function photoBox(it){
   var all = PHOTOS[it.id] || [], n = all.length;
-  var covers = all.filter(function(p){ return p[3] !== "map"; });
+  var covers = all.filter(function(p){ return !galOnly(p); });
   var box = el("div",{class:"ph city-" + it.c,"data-id":it.id}, el("div",{class:"tile",text:tileIcon(it)}));
   var start = (slideIdx[it.id] || 0) % Math.max(covers.length, 1);
   covers.forEach(function(p, i){
-    if (p[3] === "video"){
+    if (isVid(p)){
       var v = mkVideo(p); v.className = i === start ? "on" : ""; if (!reduced()){ v.autoplay = true; v.setAttribute("autoplay", ""); v.play && v.play().catch(function(){}); }
       v.addEventListener("error", function(){ v.remove(); var r = box.querySelector("img,video"); if (r) r.classList.add("on"); });
       box.append(v); return;
@@ -743,13 +745,13 @@ function chipsFor(it, max, p){
 }
 function galleryFor(it){
   var l = PHOTOS[it.id] || [];
-  if (l.length < 2 && !(l.length === 1 && l[0][3] === "map")) return null;
+  if (l.length < 2 && !(l.length === 1 && galOnly(l[0]))) return null;
   var g = el("div",{class:"gal",role:"group","aria-label":"Photos of " + it.title});
   l.forEach(function(p, i){
     var b = el("button",{type:"button",class:"gb" + (p[3] === "map" ? " map" : ""),"aria-label":(p[2] || "Photo " + (i+1)) + " (tap to enlarge)",onclick:function(){ openLb(l, i); }});
-    var im = el("img",{src:p[3] === "video" ? posterOf(p) : photoSrc(p, 400), alt:"", loading:"lazy", decoding:"async"});
+    var im = el("img",{src:isVid(p) ? posterOf(p) : photoSrc(p, 400), alt:"", loading:"lazy", decoding:"async"});
     im.addEventListener("error", function(){ b.remove(); });
-    b.append(im); if (p[3] === "map") b.append(el("span",{class:"gcap",text:"Map"})); if (p[3] === "video") b.append(el("span",{class:"gcap",text:"▶ Video"}));
+    b.append(im); if (p[3] === "map") b.append(el("span",{class:"gcap",text:"Map"})); if (isVid(p)) b.append(el("span",{class:"gcap",text:"▶ Video"}));
     g.append(b);
   });
   return g;
@@ -763,7 +765,7 @@ function renderLb(){
   o.textContent = "";
   var p = lb.l[lb.i], n = lb.l.length;
   o.append(el("button",{type:"button",class:"lb-x","aria-label":"Close",onclick:closeLb,text:"✕"}));
-  if (p[3] === "video"){ var lv = mkVideo(p, true); lv.autoplay = true; lv.setAttribute("autoplay", ""); o.append(lv); lv.play && lv.play().catch(function(){}); }
+  if (isVid(p)){ var lv = mkVideo(p, true); lv.autoplay = true; lv.setAttribute("autoplay", ""); o.append(lv); lv.play && lv.play().catch(function(){}); }
   else o.append(el("img",{src:photoSrc(p, 1600), alt:p[2] || ""}));
   o.append(el("div",{class:"lb-cap",text:(p[2] || (p[1] ? "Illustrative photo" : "")) + (n > 1 ? "   " + (lb.i+1) + " / " + n : "")}));
   if (n > 1){
