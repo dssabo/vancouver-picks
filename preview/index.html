@@ -141,6 +141,7 @@ main{padding:14px 0 80px}
 .ph.city-Either{background:linear-gradient(135deg,#7a4fa0,#47305e)}
 .ph .tile{position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;opacity:.9}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph img{opacity:0;transition:opacity .9s ease}.ph img.on{opacity:1}
 .ph .ttl{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78))}
 .ph .ttl h3{margin:0;color:#fff;font-size:1.2rem;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .pbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -687,14 +688,29 @@ function hookOf(it){
   return s;
 }
 function tileIcon(it){ return it.t === "eat" ? "🍽️" : it.m === "coffee" ? "☕" : it.m === "brew" ? "🍺" : it.m === "route" ? "🚗" : "📍"; }
+var slideIdx = {};
+setInterval(function(){
+  if (document.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var seen = {};
+  document.querySelectorAll(".ph[data-id]").forEach(function(box){
+    var imgs = box.querySelectorAll("img"); if (imgs.length < 2) return;
+    var id = box.getAttribute("data-id");
+    if (!seen[id]){ slideIdx[id] = (slideIdx[id] || 0) + 1; seen[id] = 1; }
+    var k = slideIdx[id] % imgs.length;
+    imgs.forEach(function(im, i){ im.classList.toggle("on", i === k); });
+  });
+}, 3000);
 function photoBox(it){
-  var f = heroOf(it), n = (PHOTOS[it.id] || []).length;
-  var box = el("div",{class:"ph city-" + it.c}, el("div",{class:"tile",text:tileIcon(it)}));
-  if (f){
-    var img = el("img",{src:photoSrc(f, 800), alt:"", loading:"lazy", decoding:"async"});
-    img.addEventListener("error", function(){ img.remove(); });
+  var all = PHOTOS[it.id] || [], n = all.length;
+  var covers = all.filter(function(p){ return p[3] !== "map"; });
+  var box = el("div",{class:"ph city-" + it.c,"data-id":it.id}, el("div",{class:"tile",text:tileIcon(it)}));
+  var start = (slideIdx[it.id] || 0) % Math.max(covers.length, 1);
+  covers.forEach(function(p, i){
+    var img = el("img",{src:photoSrc(p, 800), alt:"", loading:"lazy", decoding:"async", class:i === start ? "on" : ""});
+    img.addEventListener("error", function(){ var was = img.classList.contains("on"); img.remove(); if (was){ var r = box.querySelector("img"); if (r) r.classList.add("on"); } });
     box.append(img);
-  }
+  });
+  var f = covers[0];
   if (n > 1 || (n === 1 && !f)) box.append(el("span",{class:"phn",text:"📷 " + n}));
   return box;
 }
