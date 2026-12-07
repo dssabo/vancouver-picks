@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seattle and Vancouver Trip Picks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one sticky control bar (who is voting, tabs, filters, "where are we") over a single column of cards; votes sit on the card, tallies under them. */
+:root{
+  --bg:#f1f4f3; --card:#ffffff; --ink:#14232c; --muted:#56676f; --line:#d6dfdd;
+  --accent:#1d6f78; --accent-ink:#ffffff;
+  --want:#b8610f; --want-bg:#fbebd8;
+  --maybe:#25688f; --maybe-bg:#e1eff7;
+  --skip:#6b7078; --skip-bg:#ebecee;
+  --done:#2b7a4b; --done-bg:#e0f1e6; --warn:#8a5a00; --warn-bg:#fdf1d4; --bad:#9c2f2f; --bad-bg:#f8e1e1;
+  --p-dan:#1d6f78; --p-mom:#a8561f; --p-lucy:#7a4fa0; --p-jamie:#3b8a4f;
+  --shadow:0 1px 2px rgba(20,35,44,.08);
+  --font-display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;
+  --font-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e181d; --card:#16252c; --ink:#e7eff0; --muted:#9db0b7; --line:#2a3c45;
+    --accent:#52b3bd; --accent-ink:#06191c;
+    --want:#f0a45a; --want-bg:#3a2a16;
+    --maybe:#7cc0e8; --maybe-bg:#16303f;
+    --skip:#a7adb6; --skip-bg:#272f35;
+    --done:#69c68b; --done-bg:#163223; --warn:#f0c164; --warn-bg:#352a10; --bad:#f09a9a; --bad-bg:#3c1b1b;
+    --p-dan:#52b3bd; --p-mom:#e39a64; --p-lucy:#b996dd; --p-jamie:#7ccd91;
+    --shadow:none; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{padding:20px 0 12px}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0;color:var(--muted);max-width:66ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .row + .row{margin-top:8px}
+.filterbox{padding:10px 0 0}
+.filterbox .row + .row{margin-top:8px}
+.label{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:5.5rem}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip .prog{font-size:.75rem;opacity:.85;margin-left:6px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;padding:8px 14px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+select.sel{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);min-height:38px;max-width:100%}
+.notice{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:.92rem}
+.notice[hidden]{display:none}
+.intro{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+main{padding:14px 0 80px}
+.section-h{font-family:var(--font-display);font-size:1.15rem;margin:22px 0 8px;font-weight:600}
+.section-p{margin:-4px 0 10px;color:var(--muted);font-size:.9rem;max-width:68ch}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow);min-width:0}
+.card.is-done{opacity:.62}
+.card.lite{padding:12px 14px}
+.card h3{font-family:var(--font-display);font-size:1.12rem;line-height:1.2;margin:0 0 2px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.tag{font-size:.74rem;padding:2px 8px;border-radius:999px;background:var(--skip-bg);color:var(--muted)}
+.tag.rain{background:var(--maybe-bg);color:var(--maybe)}
+.tag.when{background:var(--want-bg);color:var(--want)}
+.tag.veg{background:var(--done-bg);color:var(--done)}
+.tag.dist{background:var(--maybe-bg);color:var(--maybe);font-weight:600}
+.tag.pin{background:var(--done-bg);color:var(--done);font-weight:600}
+.blurb{margin:0 0 6px;max-width:68ch}
+.facts{margin:0 0 8px;padding-left:1.1rem;color:var(--muted);font-size:.9rem}
+.facts li{margin:1px 0}
+.hrs{margin:0 0 4px;font-size:.88rem;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.hb{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.hb.c{background:var(--done-bg);color:var(--done)}
+.hb.r{background:var(--warn-bg);color:var(--warn)}
+.hb.u{background:var(--skip-bg);color:var(--skip)}
+.closure{margin:0 0 4px;font-size:.88rem;color:var(--bad);background:var(--bad-bg);padding:4px 10px;border-radius:8px}
+.conflict{margin:4px 0;font-size:.88rem;font-weight:600;color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.vote{display:inline-flex;gap:6px}
+.vote button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px;font-weight:600}
+.vote button:disabled{opacity:.5;cursor:not-allowed}
+.vote button[data-v="want"][aria-pressed="true"]{background:var(--want-bg);border-color:var(--want);color:var(--want)}
+.vote button[data-v="maybe"][aria-pressed="true"]{background:var(--maybe-bg);border-color:var(--maybe);color:var(--maybe)}
+.vote button[data-v="skip"][aria-pressed="true"]{background:var(--skip-bg);border-color:var(--skip);color:var(--skip)}
+.links{margin-left:auto;font-size:.92rem;display:flex;gap:12px;flex-wrap:wrap}
+.donebtn,.pinbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
+.donebtn[aria-pressed="true"]{background:var(--done);border-color:var(--done);color:#fff;font-weight:600}
+.pinform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.tally{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:1.5rem}
+.t{font-size:.8rem;border-radius:999px;padding:2px 10px 2px 4px;background:var(--skip-bg);display:inline-flex;gap:6px;align-items:center}
+.t i{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:.7rem;font-weight:700;color:#fff}
+.t.want{background:var(--want-bg);color:var(--want)} .t.maybe{background:var(--maybe-bg);color:var(--maybe)} .t.skip{background:var(--skip-bg);color:var(--skip)}
+.p-Dan{background:var(--p-dan)} .p-Mom{background:var(--p-mom)} .p-Lucy{background:var(--p-lucy)} .p-Jamie{background:var(--p-jamie)}
+.score{font-size:.82rem;color:var(--muted);margin-left:auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:22px}
+.panel h2{font-family:var(--font-display);font-size:1.1rem;margin:0 0 8px}
+.form{display:grid;gap:8px;grid-template-columns:1fr}
+@media(min-width:600px){.form{grid-template-columns:2fr 1fr 1fr}.form .wide{grid-column:1 / -1}}
+.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);width:100%}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600;min-height:40px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{border-color:var(--want);background:var(--want);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:.85rem;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.92rem;max-width:90vw}
+#toast[hidden]{display:none}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+/* who voted */
+.vtable{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.92rem}
+.vtable th,.vtable td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:center}
+.vtable th:first-child,.vtable td:first-child{text-align:left}
+.vtable th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.vc{display:inline-block;min-width:3.4rem;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:600}
+.vc.want{background:var(--want-bg);color:var(--want)} .vc.maybe{background:var(--maybe-bg);color:var(--maybe)} .vc.skip{background:var(--skip-bg);color:var(--skip)} .vc.none{color:var(--muted);font-weight:400}
+.vtable .ttl small{display:block;color:var(--muted);font-size:.78rem}
+/* calendar */
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.day h3{margin:0;font-family:var(--font-display);font-size:1.05rem}
+.day .base{color:var(--muted);font-size:.88rem;margin:0 0 6px}
+.slot{display:grid;grid-template-columns:5.6rem 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}
+.slot .sl{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.pinned{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px}
+.pinned button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:1px 8px;cursor:pointer;font-size:.8rem}
+@media (prefers-reduced-motion: no-preference){.card{transition:opacity .2s}}
+
+/* ---- photo cards ---- */
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card.pc{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1d6f78,#274b54);overflow:hidden}
+.ph.city-Vancouver{background:linear-gradient(135deg,#2a5d8f,#1d3a57)}
+.ph.city-Either{background:linear-gradient(135deg,#7a4fa0,#47305e)}
+.ph .tile{position:absolute;inset:0;display:grid;place-items:center;font-size:3.2rem;opacity:.9}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .ttl{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.ph .ttl h3{margin:0;color:#fff;font-size:1.2rem;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pbody .meta{margin:0}
+.hook{margin:0;font-size:1rem}
+.card.pc .vote{display:flex;width:100%;gap:8px}
+.card.pc .vote button{flex:1;min-height:50px;font-size:1.05rem;border-radius:12px}
+.morebtn{border:0;background:transparent;color:var(--accent);font-weight:600;font-size:.95rem;padding:8px 2px;cursor:pointer;text-align:left;min-height:40px}
+.more{border-top:1px solid var(--line);padding-top:8px}
+.credit{font-size:.75rem;color:var(--muted)}
+.credit a{color:var(--muted)}
+.howto{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.98rem;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.btn.qvbtn,.btn.qv{background:var(--want);border-color:var(--want);color:#fff}
+.photolink{display:inline-block;border:1px solid var(--accent);border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:600;min-height:40px}
+/* ---- quick vote ---- */
+#qv{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+.qv-top{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.qv-top .qv-count{margin-left:auto;color:var(--muted)}
+.qv-bar{height:5px;background:var(--line)}
+.qv-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qv-card{width:100%;max-width:760px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;gap:10px;animation:qvin .25s ease}
+@keyframes qvin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qv-card .ph{aspect-ratio:16/10;max-height:46vh;border-radius:16px;width:100%}
+.qv-card .ph img{animation:kb 14s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.qv-card h2{font-family:var(--font-display);font-size:1.6rem;line-height:1.15;margin:4px 0 0}
+.qv-card .hook{font-size:1.1rem}
+.qv-vote{display:flex;gap:10px;margin-top:6px}
+.qv-vote button{flex:1;min-height:64px;font-size:1.15rem;font-weight:700;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.qv-vote .q-want{border-color:var(--want);background:var(--want-bg);color:var(--want)}
+.qv-vote .q-maybe{border-color:var(--maybe);background:var(--maybe-bg);color:var(--maybe)}
+.qv-vote .q-skip{border-color:var(--skip);background:var(--skip-bg);color:var(--skip)}
+.qv-hint{text-align:center;color:var(--muted);font-size:.85rem}
+.qv-done{max-width:560px;margin:60px auto;text-align:center;padding:0 16px}
+.qv-done h2{font-family:var(--font-display);font-size:1.8rem}
+@media (prefers-reduced-motion: reduce){.qv-card,.qv-card .ph img{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Seattle and Vancouver trip picks</h1>
+    <p class="sub">Dec 20 to 30. Tap your name, vote 👍 🤔 👎, and tap "More info" for details.</p>
+  </header>
+</div>
+<div class="bar">
+  <div class="wrap">
+    <div class="row" id="who" role="group" aria-label="Who is voting"></div>
+    <div class="row">
+      <span class="label">Tab</span>
+      <div class="seg" id="tabs" role="group" aria-label="Tabs"></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="filterbox">
+    <div class="row" id="filters"></div>
+    <div class="row" id="nearrow"></div>
+  </div>
+  <div class="notice" id="notice" hidden></div>
+  <div class="intro">Holiday hours (Dec 24 to 26) are not posted yet for most places. "More info" shows what we found.</div>
+  <main id="main"></main>
+  <section class="panel" id="addpanel" aria-labelledby="addh">
+    <h2 id="addh">Add an idea</h2>
+    <form class="form" id="addform">
+      <input id="add-title" type="text" placeholder="What is it?" maxlength="80" required aria-label="Idea title">
+      <select id="add-city" aria-label="City"><option>Seattle</option><option>Vancouver</option><option>Either</option></select>
+      <select id="add-kind" aria-label="Kind"><option value="do">Thing to do</option><option value="eat">Place to eat</option></select>
+      <textarea class="wide" id="add-note" rows="2" maxlength="240" placeholder="Why do you want to do it? (optional)" aria-label="Note"></textarea>
+      <div class="wide row"><button class="btn" type="submit" id="add-btn">Add to the list</button><span class="small" id="add-status"></span></div>
+    </form>
+  </section>
+  <section class="panel" id="roundpanel" aria-labelledby="roundh">
+    <h2 id="roundh">Voting round <span id="roundnum">1</span></h2>
+    <p class="small" style="margin-top:0">Interests change. Start a new round to clear everyone's Want, Maybe and Skip and vote again. Finished items and pinned days stay.</p>
+    <div class="row" id="roundctl"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+var PEOPLE = ["Dan","Mom","Lucy","Jamie"];
+var CAL_ID = "98fc4896c5adaaabb889987d91eb0b4d6d3e3f15b456b9381bee6cc89fa2cfc2@group.calendar.google.com";
+function D(n){ return "2026-12-" + (n < 10 ? "0" + n : n); }
+
+/* Fields: id, c city, t tier (head = voted thing to do, extra = nearby, not voted, eat = voted food, guide = not voted),
+   m meal/kind (eat: dinner | special | quick | stop; guide: coffee | brew | route), cuis cuisine, veg vegan/healthy-friendly,
+   hrs hours text, hs hours status (c confirmed, r reported or conflicting, u unconfirmed),
+   cl closures {d: dates, w: weekdays 0=Sun, n: note}, ll [lat,lng] approximate, nr nearby label, q search text. */
+var OPTIONS = [
+ /* ---------- SEATTLE: things to do ---------- */
+ {id:"sea-aquarium",addr:"1483 Alaskan Way, Seattle, WA",c:"Seattle",t:"head",title:"Seattle Aquarium",blurb:"Sea otters, seals and a huge window into Puget Sound, right on the waterfront by Pike Place.",facts:["Diving Santa dives Dec 19 and 20 at 11:30 and 2:30","Santa photos Dec 19 to 24"],tags:["animals","kids"],when:"Dec 20 or 21",rain:"Indoors",hrs:"Daily 9:30 am to 6 pm, last entry 5",hs:"c",ll:[47.6075,-122.3430],q:"Seattle Aquarium"},
+ {id:"sea-pacsci",addr:"200 2nd Ave N, Seattle, WA",c:"Seattle",t:"head",title:"Pacific Science Center",blurb:"Hands-on science under the white arches at Seattle Center, with a butterfly house and a dinosaur gallery.",facts:[],tags:["museum","kids"],when:"Dec 21",rain:"Indoors",hrs:"Open 7 days, 10 am to 5 pm",hs:"c",ll:[47.6190,-122.3512],q:"Pacific Science Center Seattle"},
+ {id:"sea-lanterns",addr:"5500 Phinney Ave N, Seattle, WA",c:"Seattle",t:"head",title:"WildLanterns at Woodland Park Zoo",blurb:"Giant glowing lantern animals along the zoo paths, with a new show each year. It runs rain or shine.",facts:["About $55 adult, $49 child (3 to 12)"],tags:["lights","animals","evening"],when:"Dec 20 or 21 evening",rain:"Runs in rain",hrs:"4 to 9 pm, last entry 8:30",hs:"c",cl:{d:[D(24),D(25)],n:"Closed Dec 24 and 25 and some other nights; check the date you want."},ll:[47.6685,-122.3500],q:"WildLanterns Woodland Park Zoo"},
+ {id:"sea-pike",addr:"85 Pike St, Seattle, WA",c:"Seattle",t:"head",title:"Pike Place Market and waterfront",blurb:"Fish stalls, flowers, bakeries and a walk down to the water. Some Market restaurants stay open on Christmas Eve.",facts:["Free to wander","Most shops close around 5 pm; a few restaurants stay open late"],tags:["walk","food"],when:"Dec 20 afternoon",rain:"Partly covered",hrs:"Open daily, most shops about 10 am to 5 pm",hs:"c",cl:{d:[D(25)],n:"Closed Dec 25 (and Thanksgiving)."},ll:[47.6097,-122.3425],q:"Pike Place Market Seattle"},
+ {id:"sea-chihuly",addr:"305 Harrison St, Seattle, WA",c:"Seattle",t:"head",title:"Chihuly Garden and Glass",blurb:"Glass sculpture in a glasshouse and garden next to the Space Needle. The Winter Brilliance light show runs through February 2027.",facts:["Hours are posted about a month ahead"],tags:["art","museum"],when:"Dec 21",rain:"Mostly indoors",hrs:"The posted weekly schedule shows Wednesday closed; other days roughly 9 or 10 am to 6 to 9 pm",hs:"r",cl:{w:[3],n:"Posted as closed on Wednesdays (Dec 23 and 30). Confirm."},ll:[47.6206,-122.3505],q:"Chihuly Garden and Glass Seattle"},
+ {id:"sea-burke",addr:"4300 15th Ave NE, Seattle, WA",c:"Seattle",t:"head",title:"Burke Museum",blurb:"Dinosaurs, fossils and Northwest Native art on the University of Washington campus.",facts:["Hard to fit: only Tue Dec 22 or Tue Dec 29"],tags:["museum","animals"],when:"Tue only",rain:"Indoors",hrs:"Tuesday to Sunday, 10 am to 5 pm",hs:"c",cl:{w:[1],n:"Closed Mondays."},ll:[47.6600,-122.3105],q:"Burke Museum Seattle"},
+ /* ---------- VANCOUVER: things to do ---------- */
+ {id:"van-market",addr:"1055 Canada Place, Vancouver, BC",c:"Vancouver",t:"head",title:"Vancouver Christmas Market",blurb:"A German-style village of wooden huts at Jack Poole Plaza: food, crafts, a carousel and a big Christmas tree.",facts:["Timed tickets; book ahead"],tags:["lights","food","shopping"],when:"Dec 23 or 24",rain:"Outdoors",hrs:"Dec 19 to 23: 10 am to 10 pm. Dec 24: 10 am to 6 pm, the last day",hs:"c",cl:{d:[D(25),D(26),D(27),D(28),D(29),D(30)],n:"Ends Dec 24. Not open after that."},ll:[49.2893,-123.1170],q:"Vancouver Christmas Market Jack Poole Plaza"},
+ {id:"van-vandusen",addr:"5251 Oak St, Vancouver, BC",c:"Vancouver",t:"head",title:"VanDusen Festival of Lights",blurb:"Over a million lights across 15 acres of botanical garden.",facts:["Timed tickets; parking is free"],tags:["lights","evening"],when:"Dec 23, 26 or 28 evening",rain:"Outdoors",hrs:"4 to 10 pm, last entry about 9",hs:"c",cl:{d:[D(25)],n:"Closed Dec 25."},ll:[49.2392,-123.1285],q:"VanDusen Festival of Lights"},
+ {id:"van-canyon",addr:"3735 Capilano Rd, North Vancouver, BC",c:"Vancouver",t:"head",title:"Canyon Lights at Capilano Suspension Bridge",blurb:"The famous bridge, treetop walkways and cliffwalk lit up for the holidays.",facts:["About $77 per adult; runs in rain"],tags:["lights","heights","evening"],when:"Dec 23, 26 or 28 evening",rain:"Runs in rain",hrs:"Daily 11 am to 10 pm, last entry 9",hs:"c",cl:{d:[D(25)],n:"Closed Dec 25."},ll:[49.3429,-123.1149],q:"Canyon Lights Capilano Suspension Bridge"},
+ {id:"van-astra",addr:"690 Pipeline Rd, Vancouver, BC",c:"Vancouver",t:"head",title:"Astra Lumina night walk, Stanley Park",blurb:"A self-guided walk of light, sound and storytelling at the old Stanley Park train site. About an hour, all ages.",facts:["Runs Oct 22 to Dec 31, 2026 per a local guide","Adults about $27 to $40, kids about $30 depending on date","Timed evening entry; rain or shine; the paths are dark after sunset"],tags:["lights","evening","walk"],when:"Evening",rain:"Outdoors",hrs:"Evening timed entry; exact nightly hours not confirmed",hs:"r",ll:[49.3010,-123.1300],q:"Astra Lumina Stanley Park Vancouver"},
+ {id:"van-aquarium",addr:"845 Avison Way, Vancouver, BC",c:"Vancouver",t:"head",title:"Vancouver Aquarium (Stanley Park)",blurb:"Canada's largest aquarium, with a holiday 4D movie and a Jellyfish Snow Globe during Holiday Splash.",facts:["Adult about $40 to $55 depending on the date"],tags:["animals","kids"],when:"Dec 23, 24 or 28",rain:"Indoors",hrs:"Daily 10 am to 5 pm, last admission 4",hs:"r",cl:{n:"Christmas Day hours are unclear; call before relying on it."},ll:[49.3009,-123.1308],q:"Vancouver Aquarium Stanley Park"},
+ {id:"van-science",addr:"1455 Quebec St, Vancouver, BC",c:"Vancouver",t:"head",title:"Science World",blurb:"Hands-on science in the big silver dome on False Creek.",facts:["Adult about $36","Shorter hours Dec 24"],tags:["museum","kids"],when:"Dec 24 or 26",rain:"Indoors",hrs:"Regular hours; shorter on Dec 24",hs:"c",cl:{d:[D(25)],n:"Closed Dec 25."},ll:[49.2734,-123.1038],q:"Science World Vancouver"},
+ {id:"van-moa",addr:"6393 NW Marine Dr, Vancouver, BC",c:"Vancouver",t:"head",title:"Museum of Anthropology (UBC)",blurb:"Towering Northwest Coast totem poles and carvings in a glass-and-concrete Great Hall by the sea. Dan's pick.",facts:["Adult about $26","Next door: the Beaty Biodiversity Museum, a good split-day option"],tags:["museum","art"],when:"Dec 26 or 27",rain:"Indoors",hrs:"Tuesday to Sunday 10 am to 5 pm; Thursdays until 9 pm. Dec 24: 10 to 2. Dec 26: 10 to 5",hs:"c",cl:{d:[D(25)],w:[1],n:"Closed Mondays and Dec 25."},ll:[49.2694,-123.2594],q:"Museum of Anthropology UBC Great Hall"},
+ {id:"van-grouse",addr:"6400 Nancy Greene Way, North Vancouver, BC",c:"Vancouver",t:"head",title:"Grouse Mountain: gondola, views and wildlife",blurb:"The Skyride gondola up to the Peak of Vancouver, with city views, a wildlife refuge and snowshoe trails. Skating and sledding are up top too.",facts:["Holiday events (Peak of Christmas) end Dec 24","Mountain admission was about $56 adult, $29 child last winter"],tags:["animals","views","outdoors"],when:"Dec 24, 25 or 28",rain:"Weather dependent",hrs:"Open on Christmas Day in past years; this year's hours not posted yet",hs:"r",ll:[49.3810,-123.0830],q:"Grouse Mountain Peak of Vancouver winter"},
+ {id:"van-grouse-ski",addr:"6400 Nancy Greene Way, North Vancouver, BC",c:"Vancouver",t:"head",title:"Beginner ski lesson for the girls (Grouse)",blurb:"Discovery group lessons for first-timers, with levels from intro to snowplow. Needs enough snow.",facts:["Group lessons are for ages 7 and up","Winter-break camps (Dec 20 to Jan 4) carry about a $50 premium","2026-27 single-day lesson dates were not posted when we looked"],tags:["skiing","snow","kids"],when:"Grouse day",rain:"Weather dependent",hrs:"Lesson dates and times not confirmed",hs:"u",ll:[49.3810,-123.0830],q:"Grouse Mountain beginner ski lesson kids"},
+ {id:"van-robson",addr:"800 Robson St, Vancouver, BC",c:"Vancouver",t:"head",title:"Robson Square ice rink",blurb:"A covered outdoor rink in the middle of downtown. Free to skate if you bring skates.",facts:["Skate rentals cost extra"],tags:["skating","downtown"],when:"Any afternoon",rain:"Covered",hrs:"Last season: 9 am to 9 pm daily, noon to 5 on Christmas Day. This season's hours not posted yet",hs:"r",cl:{n:"Reduced hours on Christmas Day last season; confirm."},ll:[49.2825,-123.1217],q:"Robson Square ice rink Vancouver"},
+ {id:"van-boxing",addr:"701 W Georgia St, Vancouver, BC",c:"Vancouver",t:"head",title:"Boxing Day shopping (Dec 26)",blurb:"Robson Street and Pacific Centre on the big sale day. One slot, not a whole day.",facts:["Boxing Day is not a statutory holiday in BC, so shops open"],tags:["shopping","downtown"],when:"Dec 26",rain:"Indoors",hrs:"Pacific Centre ran about 8 am to 9 pm on Boxing Day in a past year; 2026 hours not posted",hs:"u",cl:{d:[D(25)],n:"Pacific Centre has been closed on Christmas Day."},ll:[49.2829,-123.1190],q:"Pacific Centre Vancouver Boxing Day"},
+ {id:"van-granville",addr:"1689 Johnston St, Vancouver, BC",c:"Vancouver",t:"head",title:"Granville Island Public Market",blurb:"Food stalls, bakeries and shops on a former industrial island, with a kids market and a holiday light display.",facts:["Individual restaurants and studios keep their own hours"],tags:["food","shopping"],when:"Any day except Dec 25 and 26",rain:"Mostly indoors",hrs:"9 am to 6 pm daily",hs:"c",cl:{d:[D(25),D(26)],n:"Public Market closed Dec 25 and 26."},ll:[49.2707,-123.1340],q:"Granville Island Public Market"},
+ /* ---------- Nearby extras (not voted) ---------- */
+ {id:"van-beaty",addr:"2212 Main Mall, Vancouver, BC",c:"Vancouver",t:"extra",title:"Beaty Biodiversity Museum (UBC)",blurb:"Two million specimens, including a blue whale skeleton. Next door to the Museum of Anthropology.",facts:["Adult about $18"],tags:["animals","museum","kids"],nr:"Next to the Museum of Anthropology",hrs:"Tuesday to Sunday 10 am to 5 pm",hs:"c",cl:{d:[D(25)],w:[1],n:"Closed Mondays and statutory holidays."},ll:[49.2633,-123.2510],q:"Beaty Biodiversity Museum blue whale"},
+ {id:"van-grouse-skate",addr:"6400 Nancy Greene Way, North Vancouver, BC",c:"Vancouver",t:"extra",title:"Grouse: mountaintop skating pond",blurb:"An 8,000 sq ft outdoor skating pond at the top of the mountain.",facts:["Included with mountain admission","Skate rental was about $10 adult, $6 child"],tags:["skating","outdoors"],nr:"On the Grouse Mountain day",hrs:"Open with the mountain",hs:"r",ll:[49.3810,-123.0830],q:"Grouse Mountain skating pond"},
+ {id:"van-grouse-sled",addr:"6400 Nancy Greene Way, North Vancouver, BC",c:"Vancouver",t:"extra",title:"Grouse: sledding in the Sliding Zone",blurb:"Two groomed sled lanes next to the skating pond. This is sledding, not a lift-served tube park.",facts:["Sled rental pass $15","A true tube park is at Mount Seymour; not checked"],tags:["snow","kids","outdoors"],nr:"On the Grouse Mountain day",hrs:"Open with the mountain",hs:"r",ll:[49.3810,-123.0830],q:"Grouse Mountain Sliding Zone sledding"},
+ {id:"van-gastown",addr:"305 Water St, Vancouver, BC",c:"Vancouver",t:"extra",title:"Gastown walk and steam clock",blurb:"Brick streets, the steam clock, shops and cafes, an easy walk from the hotel.",facts:["Free"],tags:["walk","downtown"],nr:"Near the Sandman",hrs:"Outdoors; shops keep their own hours",hs:"c",ll:[49.2845,-123.1089],q:"Gastown Vancouver steam clock"},
+ {id:"van-seawall",c:"Vancouver",t:"extra",title:"Stanley Park Seawall walk",blurb:"A flat waterfront walk around the park with mountain and city views.",facts:["Free"],tags:["walk","outdoors"],nr:"Near the Aquarium and Astra Lumina",hrs:"Outdoors",hs:"c",ll:[49.3005,-123.1390],q:"Stanley Park Seawall Vancouver"},
+ {id:"van-steveston",c:"Vancouver",t:"extra",addr:"Steveston Village, Richmond, BC",title:"Steveston village (Richmond)",blurb:"A fishing village at the southwest corner of Richmond with a working wharf where boats sell seafood, a boardwalk, and a free holiday program. A good add-on to the Richmond lunch stop.",facts:["Winter in the Village runs through Dec 31, 2026: holiday lights, light-up displays and festive drinks at shops","Gulf of Georgia Cannery museum: Dec 24 is 10 to 2, closed Dec 25 and 26; one source says closed through Jan 1, so Dec 29 may be closed too","Steveston Tram pavilion is free; older listing says Tue to Sun 10 to 4, closed stat holidays","Fish and chips: Pajo's floating restaurant on the wharf (now its own quick-bite card) or Dave's (since 1978); hours not found","Steveston Seafood House, 3951 Moncton St, for a sit-down seafood meal","About 45 minutes from downtown Vancouver, 15 from Richmond city centre"],tags:["walk","seafood","lights"],nr:"Near the Richmond lunch stop",hrs:"Village is outdoors; cannery normally about 10 am to 5 pm. Dec 22 is the safer day",hs:"r",cl:{d:[D(25),D(26)],n:"Cannery closed Dec 25 and 26; Dec 29 uncertain."},ll:[49.1256,-123.1826],q:"Steveston Village Richmond BC"},
+ {id:"rt-megazapper",addr:"1312 Bay St, Bellingham, WA",c:"Seattle",t:"extra",title:"MegaZapper Tesla coil show (Bellingham)",blurb:"A Tesla coil show in Bellingham, a possible stop on the drive north.",facts:["Not verified; confirm it runs and when"],tags:["kids","en route"],nr:"On the drive Seattle to Vancouver",hrs:"Not checked",hs:"u",ll:[48.7500,-122.4780],q:"MegaZapper Tesla coil Bellingham"},
+ /* ---------- FOOD (voted, not tied to a night) ---------- */
+ /* Vancouver family dinners */
+ {id:"van-xmas-day",c:"Vancouver",t:"eat",m:"dinner",cuis:"Chinese",title:"Christmas Day Chinese dinner (we choose and book)",blurb:"Vancouver mostly shuts down on Dec 25, but many Chinese restaurants stay open. This is the plan for the night; we pick the restaurant when we book.",facts:["Candidates: Legend House (Sichuan and Northern dim sum, Fairmont Vancouver Airport) was listed open Dec 24 and 25 in a past-year list","Kirin is known for dim sum and seafood; confirm it is open","Hotel fallback: ARC at the Fairmont Waterfront, Dec 25 dinner, $169 adult, $85 child (ages 6 to 12)"],tags:["Christmas Day","book ahead"],when:"Dec 25",hrs:"Many Chinese restaurants open on Dec 25 but call ahead and ask about group size",hs:"r",ll:[49.2800,-123.1200],q:"Chinese restaurant open Christmas Day Vancouver"},
+ {id:"van-xmas-eve",c:"Vancouver",t:"eat",m:"dinner",cuis:"Pacific Northwest",title:"Christmas Eve dinner: The Sandbar or Cardero's",blurb:"Both served a roast turkey dinner on Christmas Eve with water views: The Sandbar on Granville Island, Cardero's in Coal Harbour.",facts:["From a holiday dining guide; confirm the 2026 menu, hours and reservations"],tags:["Christmas Eve","book ahead"],when:"Dec 24",hrs:"Listed for Christmas Eve; 2026 details not confirmed",hs:"r",ll:[49.2705,-123.1340],q:"The Sandbar Granville Island Christmas Eve dinner"},
+ {id:"van-longs",c:"Vancouver",t:"eat",m:"stop",cuis:"Chinese",title:"Long's Noodle House (now in Richmond)",blurb:"A Shanghainese favorite known for soup dumplings, beef noodle soup and wine chicken. The original Main Street shop was damaged by a fire, so older guides point to a place that is gone. It now has a full dine-in restaurant in Richmond, which makes it a fit for the Richmond lunch stop.",facts:["Address: 4731 Garden City Rd #140, in Garden City Plaza, next to Liu Yi Shou and Daan Go Cake Lab","Parking lot is free for 3 hours if you register inside the restaurant","The only source we found is a Nov 2024 soft-opening article, so call or check Google Maps before driving there; it also moved around before settling here","The old shop was cash only; ask about cards"],tags:["dumplings","Shanghainese","cash"],when:"Dec 22 or 29 drive day",hrs:"Hours not published anywhere we could find; confirm before going",hs:"u",ll:[49.1690,-123.1380],q:"Long's Noodle House 4731 Garden City Rd Richmond BC"},
+ {id:"van-korean",c:"Vancouver",t:"eat",m:"dinner",cuis:"Korean",title:"Sura Korean Royal Cuisine (Robson St)",blurb:"Korean royal-court cooking on Robson Street, a few blocks from the Sandman. Sit-down, family-style, with a big menu of bibimbap, bulgogi, stews and cold noodles. Casual price level, about $25 a person. Vancouver Magazine listed it among its 2025 best Korean picks.",facts:["1518 Robson St, phone 604-687-7872","Vegetarian dishes on the menu, including veggie bibimbap and veggie rice cakes","Reservations suggested","Other West End options if you want a backup: Joong Won (Korean-Chinese, 1329 Robson), Damso on Denman"],tags:["Korean","walkable","vegetarian options","family-style"],when:"",hrs:"Open daily from 11 am; one listing shows 11 to 3:30 and 5 to 10 pm. Holiday hours not found; call before Dec 24 to 26",hs:"r",ll:[49.2886,-123.1327],q:"Sura Korean Cuisine 1518 Robson St Vancouver"},
+ {id:"van-maenam",c:"Vancouver",t:"eat",m:"dinner",cuis:"Thai",title:"Maenam (Thai, Kitsilano)",blurb:"Described as the standard-bearer for Thai food in the city. Shared plates in a casual room.",facts:["1938 W 4th Ave; reserve by phone, not on OpenTable","Michelin-listed; price listings disagree, so check the menu"],tags:["Thai","shared plates"],when:"",hrs:"Dinner about 5 to 10 pm most nights; lunch noon to 2 on some days. Listings disagree on Sunday and Monday",hs:"r",ll:[49.2685,-123.1470],q:"Maenam Thai Vancouver Kitsilano"},
+ {id:"van-naam",c:"Vancouver",t:"eat",m:"dinner",cuis:"Vegetarian and vegan",veg:true,title:"The Naam (Kitsilano)",blurb:"A vegetarian landmark in Kitsilano since 1968. An easy all-family healthy pick.",facts:["2724 W 4th Ave; no reservation system, so expect a line","No longer open 24 hours, per a recent review","Close to Thomas Haas and the UBC route"],tags:["vegan","healthy","casual"],when:"",hrs:"Mon to Fri 11 am to 11 pm; Sat and Sun 9 am to 11 pm (a tourism listing)",hs:"r",cl:{d:[D(25)],n:"An older listing says closed Christmas Day."},ll:[49.2680,-123.1660],q:"The Naam Kitsilano Vancouver"},
+ /* Vancouver special */
+ {id:"van-minami",c:"Vancouver",t:"eat",m:"special",cuis:"Sushi",title:"Minami (Yaletown)",blurb:"Aburi (flame-seared) sushi and sustainably caught seafood in a casual-elegant room. Open every day, so it is the easiest special meal to place.",facts:["1118 Mainland St; reservations on OpenTable"],tags:["sushi","seafood"],when:"",hrs:"Daily about noon to 9:30 pm (Fri and Sat dinner to 10)",hs:"c",ll:[49.2752,-123.1208],q:"Minami Restaurant Yaletown Vancouver"},
+ {id:"van-miku",c:"Vancouver",t:"eat",m:"special",cuis:"Sushi",title:"Miku (aburi sushi)",blurb:"Flame-seared aburi sushi with a harbour view near Canada Place.",facts:["Reserve ahead; late cancellation costs $25 per person","200 Granville St, Suite 70"],tags:["sushi","harbour view"],when:"",hrs:"Mon to Fri 11:30 am to 10 pm; Sat and Sun noon to 10",hs:"c",ll:[49.2878,-123.1130],q:"Miku Vancouver aburi sushi"},
+ {id:"van-fannybay",c:"Vancouver",t:"eat",m:"special",cuis:"Seafood",title:"Fanny Bay Oyster Bar",blurb:"Local oysters and BC shellfish from the company's own farms, a Michelin-listed spot near BC Place. Spot prawns are only a May to June thing, but Dungeness crab and oysters are around in winter.",facts:["762 Cambie St","The official site advises booking about a week ahead for large parties","Holiday hours not posted yet"],tags:["seafood","oysters"],when:"",hrs:"Oyster bar daily 2 to 10 pm (official site)",hs:"c",ll:[49.2812,-123.1155],q:"Fanny Bay Oyster Bar Vancouver"},
+ {id:"van-tojo",addr:"1133 W Broadway, Vancouver, BC",c:"Vancouver",t:"eat",m:"special",cuis:"Sushi",title:"Tojo's (the California roll's birthplace)",blurb:"The big-night sushi option, from the chef credited with the California roll. Omakase is available.",facts:["Reservations accepted online only","Last seating about 8 pm","Expensive; not needed for a family trip, but a classic"],tags:["sushi","splurge"],when:"Tue to Sat only",hrs:"Tuesday to Saturday from 5 pm, last seating 8 pm",hs:"c",cl:{w:[0,1],n:"Closed Sundays and Mondays."},ll:[49.2635,-123.1307],q:"Tojo's Restaurant Vancouver"},
+ /* Vancouver quick bites */
+ {id:"van-richmond",c:"Vancouver",t:"eat",m:"stop",cuis:"Chinese",title:"Richmond lunch stop (dim sum and hawker-style stalls)",blurb:"Richmond sits between the border and downtown and has one of the densest Chinese food scenes outside Asia. A 2 to 3 hour lunch stop on a driving day, shared plates so everyone picks something.",facts:["Fits Dec 22 (the drive north) or Dec 29 (the drive back south)","Dim sum is usually served about 10 am to 2 pm, so plan to arrive before 1","Hawker-style food courts there are fine; no mall fast-food courts","Weekends and holiday weeks are crowded"],tags:["dim sum","shared plates","drive day"],when:"Dec 22 or 29 drive day",hrs:"Standard dim sum hours about 10 am to 2 pm; specific restaurants not chosen yet",hs:"r",ll:[49.1745,-123.1360],q:"dim sum Richmond BC Alexandra Road"},
+ {id:"van-japadog",c:"Vancouver",t:"eat",m:"quick",cuis:"Japanese",title:"Japadog",blurb:"Japanese-style hot dogs that started as a single food cart in 2005. A fun, quick lunch or snack.",facts:["Store at 530 Robson St, close to the Sandman and Robson Square","Original cart at Burrard and Smithe"],tags:["cart","kids"],when:"",hrs:"Robson store about 7 am to 10 pm (later Fri and Sat); Burrard cart about 11 am to 10 pm. From listings, not the official site",hs:"r",ll:[49.2794,-123.1224],q:"Japadog Robson Street Vancouver"},
+ {id:"van-lees",c:"Vancouver",t:"eat",m:"quick",cuis:"Bakery",title:"Lee's Donuts (Granville Island)",blurb:"A Granville Island institution since 1979.",facts:["Inside the Public Market"],tags:["donuts","casual"],when:"",hrs:"Inside the market, 9 am to 6 pm",hs:"r",cl:{d:[D(25),D(26)],n:"Inside the Public Market, which is closed Dec 25 and 26."},ll:[49.2710,-123.1340],q:"Lee's Donuts Granville Island"},
+ {id:"van-tacofino",c:"Vancouver",t:"eat",m:"quick",cuis:"Tacos",title:"Tacofino (tacos and burritos)",blurb:"A taco stand that began as a snack shack for Tofino surfers, now with Gastown and Yaletown locations. A casual bite, not a family dinner slot.",facts:["Gastown taco bar: 15 W Cordova St, with a burrito counter at the same address","Yaletown: 1025 Mainland St, counter service with a kids menu"],tags:["tacos","quick bite"],when:"",hrs:"Gastown listed Sun to Wed 11:30 am to 10 pm, Thu to Sat to midnight (older article); Yaletown about 11 am to late",hs:"r",ll:[49.2830,-123.1070],q:"Tacofino Gastown Vancouver"},
+ {id:"van-pajos",c:"Vancouver",t:"eat",m:"quick",cuis:"Seafood",title:"Pajo's Fish & Chips (Steveston wharf)",blurb:"A floating fish and chips shop on the Steveston harbour since 1985, with Ocean Wise fish and bottomless fries. Eat at the picnic tables on the dock and watch the fishing boats. A natural pairing with the Richmond lunch stop or Steveston.",facts:["12351 3rd Ave, at the corner of Bayview and 3rd; phone 604-272-1588","Its Garry Point Park stand closed in 2023; the wharf location is the one that is open","Mostly outdoor seating, so dress for the weather"],tags:["fish and chips","waterfront","kids"],when:"Same trip as Steveston",hrs:"Hours not posted online (site points to Google Maps). Winter and holiday hours unknown; call before driving out",hs:"u",ll:[49.1241,-123.1837],q:"Pajo's Fish and Chips Steveston Wharf"},
+ /* Seattle family dinners */
+ {id:"sea-phobac",c:"Seattle",t:"eat",m:"dinner",cuis:"Vietnamese",veg:true,title:"Pho Bac Sup Shop (Little Saigon)",blurb:"Seattle's first pho shop, from 1982, run by the family's next generation. The Sup Shop has the bigger menu; the red boat next door is the original.",facts:["1240 S Jackson St","A James Beard semifinalist in 2025"],tags:["pho","casual"],when:"Dec 21 or 29",hrs:"Daily, about 10 am to 9 or 10 pm (sources differ)",hs:"r",ll:[47.5994,-122.3155],q:"Pho Bac Sup Shop Seattle"},
+ {id:"sea-meskel",c:"Seattle",t:"eat",m:"dinner",cuis:"Ethiopian",veg:true,title:"Meskel (Ethiopian, Central District)",blurb:"Often named the best of the Ethiopian places along Cherry Street. Shared platters eaten with injera; very friendly to vegans and meat lovers.",facts:["2605 E Cherry St, in a converted house","Closed Mondays","A popular dish needs 24 hours' notice (Seattle Met)","Cafe Selam is another well-regarded option nearby"],tags:["Ethiopian","shared plates","vegan-friendly"],when:"Dec 20, 29 or 30",hrs:"Tue to Sun, about 4 to 9:30 pm (an older guide also shows lunch)",hs:"r",cl:{w:[1],n:"Closed Mondays (Dec 21)."},ll:[47.6089,-122.2978],q:"Meskel Ethiopian Seattle Central District"},
+ {id:"sea-jade",c:"Seattle",t:"eat",m:"dinner",cuis:"Chinese",title:"Jade Garden (dim sum, International District)",blurb:"The long-running dim sum institution of the neighborhood, with savory radish cakes, pan-fried dumplings and potstickers among the favorites.",facts:["424 7th Ave S","Often a wait; popular in the evening too"],tags:["dim sum"],when:"",hrs:"9 am to 9 pm daily per a 2025 family guide; older listings run to 2:30 am",hs:"r",ll:[47.5985,-122.3253],q:"Jade Garden Seattle dim sum"},
+ {id:"sea-maneki",c:"Seattle",t:"eat",m:"dinner",cuis:"Japanese",title:"Maneki (International District)",blurb:"Seattle's oldest Japanese restaurant, open since 1904, known for comfort dishes like miso black cod collar.",facts:["304 6th Ave S; reservations recommended","One review says it stopped serving raw fish during the pandemic; ask whether that has changed"],tags:["Japanese","historic"],when:"Tue to Sun only",hrs:"Dinner Tue to Sun, about 5:30 to 10:30 pm (listings differ on closing time)",hs:"r",cl:{w:[1],n:"Closed Mondays (Dec 21)."},ll:[47.5986,-122.3280],q:"Maneki Japanese Seattle International District"},
+ /* Seattle special seafood */
+ {id:"sea-taylor",c:"Seattle",t:"eat",m:"special",cuis:"Seafood",title:"Taylor Shellfish Oyster Bar (Pioneer Square)",blurb:"A family-run oyster farm with Seattle-area oyster bars, one in Pioneer Square near the Courtyard. Shucked oysters, geoduck, Dungeness and Manila clams.",facts:["410 Occidental Ave S, steps from the train station","Adjusted hours on game and concert days","Other outposts at Seattle Center and Capitol Hill"],tags:["oysters","seafood"],when:"Dec 29 or 30",hrs:"Official site: Sun to Thu noon to 8 pm, Fri and Sat noon to 9. Other listings show earlier opening",hs:"r",ll:[47.6008,-122.3328],q:"Taylor Shellfish Oyster Bar Pioneer Square Seattle"},
+ {id:"sea-elliotts",c:"Seattle",t:"eat",m:"special",cuis:"Seafood",title:"Elliott's Oyster House (waterfront)",blurb:"On the waterfront with the biggest oyster variety in town, about 30 kinds a day. Touristy but reliably fresh, and a nicer meal than the other seafood picks.",facts:["1201 Alaskan Way, Pier 56","OpenTable lists it at $50 and over per person","Oyster happy hour Mon to Fri 2:30 to 4:30"],tags:["oysters","waterfront"],when:"Dec 20 or 21",hrs:"Lunch daily 11 am to 4 pm; dinner from 4 pm (to 9 pm Sun to Thu) per the official site",hs:"c",ll:[47.6049,-122.3406],q:"Elliott's Oyster House Seattle"},
+ {id:"sea-localtide",c:"Seattle",t:"eat",m:"special",cuis:"Seafood",title:"Local Tide (Fremont)",blurb:"Known for a Dungeness crab roll and for sourcing from small local fisheries. A small counter-style place with limited seating.",facts:["401 N 36th St, next to Aslan Brewing","A 2020 article said crab rolls were sold only Fri to Sun; check before going"],tags:["crab roll","seafood"],when:"",hrs:"Tue to Sat 11 am to 8 pm, Sun 11 to 4 (OpenTable); an online-ordering page lists shorter hours",hs:"r",cl:{w:[1],n:"Not listed as open on Mondays."},ll:[47.6489,-122.3490],q:"Local Tide Fremont Seattle"},
+ /* Seattle quick */
+ {id:"sea-chowder",c:"Seattle",t:"eat",m:"quick",cuis:"Seafood",title:"Pike Place Chowder",blurb:"Award-winning clam chowder, best in a bread bowl.",facts:["1530 Post Alley; a second shop at Pacific Place (600 Pine St, 4th floor) stays open until evening","A line often forms before opening"],tags:["chowder","casual"],when:"Dec 20 or 21",hrs:"Pike Place shop daily about 10:45 am to 4:30 or 5 pm",hs:"c",ll:[47.6086,-122.3414],q:"Pike Place Chowder Seattle"},
+ {id:"sea-ivars",c:"Seattle",t:"eat",m:"quick",cuis:"Seafood",title:"Ivar's Fish Bar (Pier 54)",blurb:"Fish and chips on the waterfront since 1938, a Seattle original. Walk-up counter, eat on the pier.",facts:["1001 Alaskan Way, Pier 54"],tags:["fish and chips","kids"],when:"Dec 20 or 21",hrs:"Pier 54 Fish Bar daily 10 am to 9 pm (official site)",hs:"c",ll:[47.6055,-122.3406],q:"Ivar's Fish Bar Pier 54 Seattle"},
+ {id:"sea-piroshky",c:"Seattle",t:"eat",m:"quick",cuis:"Bakery",veg:true,title:"Piroshky Piroshky (Pike Place)",blurb:"Baked Russian pastries, sweet and savory, by the market. Expect a line. Vegan piroshki are on the menu.",facts:["1908 Pike Pl","Vegan piroshki tend to sell out later in the day","Hours may change on holidays"],tags:["pastries","casual"],when:"Dec 20 or 21",hrs:"Mon to Fri 8 am to 6 or 7 pm; Sat and Sun 8 to 6:30 or 7 (listings differ)",hs:"r",ll:[47.6102,-122.3427],q:"Piroshky Piroshky Pike Place"},
+ {id:"sea-saigondeli",c:"Seattle",t:"eat",m:"quick",cuis:"Vietnamese",title:"Saigon Deli (International District)",blurb:"Banh mi, rice paper rolls and other grab-and-go Vietnamese. Counter service with little seating.",facts:["1237 S Jackson St; the Saigon Vietnam Deli at 1200 S Jackson is a different shop"],tags:["banh mi","casual"],when:"",hrs:"Daily about 7 am to 6 or 7 pm (listings differ)",hs:"r",ll:[47.5994,-122.3162],q:"Saigon Deli 1237 S Jackson Seattle"},
+ /* ---------- GUIDE (not voted): coffee and bakery ---------- */
+ {id:"van-medina",addr:"780 Richards St, Vancouver, BC",c:"Vancouver",t:"guide",m:"coffee",title:"Cafe Medina",blurb:"Famous waffles and good coffee, a short walk from the Sandman at 780 Richards St.",facts:[],tags:["coffee","waffles","breakfast"],nr:"Near the Sandman",hrs:"Mon to Fri 8 am to 3 pm; Sat and Sun 9 to 3",hs:"c",ll:[49.2805,-123.1190],q:"Cafe Medina Vancouver waffles"},
+ {id:"van-revolver",addr:"325 Cambie St, Vancouver, BC",c:"Vancouver",t:"guide",m:"coffee",title:"Revolver (Gastown)",blurb:"Serious pour-over coffee and pastries in Gastown.",facts:[],tags:["coffee","pastries"],nr:"Near the Sandman",hrs:"Mon to Fri about 7:30 to 6, Sat 9 to 6 (older listings)",hs:"r",cl:{w:[0],n:"Closed Sundays (Dec 20 and 27)."},ll:[49.2835,-123.1090],q:"Revolver Coffee Gastown"},
+ {id:"van-timbertrain",addr:"311 W Cordova St, Vancouver, BC",c:"Vancouver",t:"guide",m:"coffee",title:"Timbertrain Coffee Roasters",blurb:"A Gastown roaster in a train-themed cafe, with waffles and pastries.",facts:[],tags:["coffee"],nr:"Near the Sandman",hrs:"Sources conflict: one says 8 to 4 weekdays and 9 to 5 weekends, another 7 to 6",hs:"r",ll:[49.2835,-123.1100],q:"Timbertrain Coffee Roasters Gastown"},
+ {id:"van-thomashaas",addr:"2539 W Broadway, Vancouver, BC",c:"Vancouver",t:"guide",m:"coffee",title:"Thomas Haas (Kitsilano)",blurb:"Famous pastries and chocolate at 2539 W Broadway, on the way to UBC.",facts:[],tags:["pastries","chocolate"],nr:"On the way to UBC",hrs:"Tuesday to Saturday 8 am to 5:30 pm",hs:"c",cl:{w:[0,1],n:"Closed Sundays and Mondays, and statutory holidays."},ll:[49.2635,-123.1600],q:"Thomas Haas Kitsilano pastries"},
+ {id:"sea-anchorhead",addr:"1600 7th Ave Ste 105, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",title:"Anchorhead Coffee",blurb:"A downtown specialty roaster in CenturyLink Plaza, a short walk from the Hyatt.",facts:[],tags:["coffee"],nr:"Near the Hyatt",hrs:"Daily 7 am to 6 pm (company site)",hs:"c",ll:[47.6133,-122.3344],q:"Anchorhead Coffee Seattle downtown"},
+ {id:"sea-zeitgeist",addr:"171 S Jackson St, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",title:"Zeitgeist Coffee (Pioneer Square)",blurb:"An art-filled coffeehouse near the Courtyard, since 1997.",facts:[],tags:["coffee","art"],nr:"Near the Courtyard",hrs:"Sources conflict: about 6 am to 6 or 7 pm weekdays; Sunday hours differ by source",hs:"r",ll:[47.5999,-122.3313],q:"Zeitgeist Coffee Pioneer Square Seattle"},
+ {id:"sea-lepanier",addr:"1902 Pike Pl, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",title:"Le Panier (Pike Place)",blurb:"A French bakery by the market, known for croissants and baguettes.",facts:[],tags:["pastries","bakery"],nr:"At Pike Place",hrs:"Daily, 7 am to 5 or 6 pm (sources differ)",hs:"r",ll:[47.6103,-122.3427],q:"Le Panier bakery Pike Place Seattle"},
+ {id:"sea-grandcentral",addr:"214 1st Ave S, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",title:"Grand Central Bakery (Pioneer Square)",blurb:"A bakery and cafe a few blocks from the Courtyard.",facts:["Listings conflict: this Pioneer Square cafe was temporarily closed in 2020 and some sites show it as closed, so confirm it is open before you go"],tags:["bakery","coffee"],nr:"Near the Courtyard",hrs:"Listed Mon to Fri 7 to 5, Sat 8 to 4, but one listing calls the Pioneer Square shop permanently closed",hs:"r",cl:{n:"One listing says this location is permanently closed. Verify before going."},ll:[47.6001,-122.3337],q:"Grand Central Bakery Pioneer Square Seattle"},
+ /* ---------- GUIDE: breweries ---------- */
+ {id:"sea-stoup",addr:"1158 Broadway, Seattle, WA",c:"Seattle",t:"guide",m:"brew",title:"Stoup Brewing (Capitol Hill)",blurb:"The state's largest taproom, with an enclosed kids' play area and toys, so it works for a family afternoon.",facts:["1158 Broadway"],tags:["brewery","kid-friendly"],nr:"Capitol Hill",hrs:"Not checked",hs:"u",ll:[47.6137,-122.3213],q:"Stoup Brewing Capitol Hill Seattle"},
+ {id:"sea-oldstove",addr:"1901 Western Ave Ste A, Seattle, WA",c:"Seattle",t:"guide",m:"brew",title:"Old Stove Brewing (Pike Place MarketFront)",blurb:"A taproom overlooking Elliott Bay, easy to combine with the market.",facts:[],tags:["brewery","view"],nr:"At Pike Place",hrs:"Not checked",hs:"u",ll:[47.6115,-122.3428],q:"Old Stove Brewing Pike Place Seattle"},
+ {id:"sea-fremont",addr:"1050 N 34th St, Seattle, WA",c:"Seattle",t:"guide",m:"brew",title:"Fremont Brewing Urban Beer Garden",blurb:"A sprawling indoor-outdoor beer garden that is popular with families.",facts:[],tags:["brewery","kid-friendly"],nr:"Fremont",hrs:"Not checked",hs:"u",ll:[47.6489,-122.3490],q:"Fremont Brewing Urban Beer Garden Seattle"},
+ {id:"van-steamworks",addr:"375 Water St, Vancouver, BC",c:"Vancouver",t:"guide",m:"brew",title:"Steamworks Brewing (Gastown flagship)",blurb:"The original Steamworks, right in Gastown near the hotel.",facts:[],tags:["brewery","pub food"],nr:"Near the Sandman",hrs:"Not checked",hs:"u",ll:[49.2850,-123.1090],q:"Steamworks Brewing Gastown Vancouver"},
+ {id:"van-mtpleasant",addr:"2148 Main St, Vancouver, BC",c:"Vancouver",t:"guide",m:"brew",title:"Mount Pleasant breweries (Brassneck, 33 Acres, Main Street)",blurb:"Vancouver's densest brewery district, four within a ten-minute walk. 33 Acres serves pizza and is family-friendly during the day.",facts:["Brassneck is at 2148 Main St and 33 Acres at 15 W 8th Ave; the calendar location uses Brassneck"],tags:["brewery","walkable"],nr:"Mount Pleasant",hrs:"Not checked",hs:"u",ll:[49.2660,-123.1005],q:"Mount Pleasant breweries Vancouver 33 Acres Brassneck"},
+ /* ---------- GUIDE: on the drives ---------- */
+ {id:"rt-olympic",addr:"112 N Tower Ave, Centralia, WA",c:"Seattle",t:"guide",m:"route",title:"McMenamins Olympic Club (Centralia)",blurb:"A historic McMenamins hotel and pub, a familiar stop for a Portland family on the drive north.",facts:["Portland to Seattle drive"],tags:["en route","pub food"],nr:"Portland to Seattle (I-5)",hrs:"Not checked",hs:"u",ll:[46.7160,-122.9540],q:"McMenamins Olympic Club Centralia"},
+ {id:"rt-beesley",addr:"393 Cowlitz Ridge Rd, Toledo, WA",c:"Seattle",t:"guide",m:"route",title:"Mrs. Beesley's Burgers (Toledo, exit 59)",blurb:"A burger stop right off I-5.",facts:["Portland to Seattle drive","Heads up: the Tacoma and JBLM stretch of I-5 can back up badly; plan the timing"],tags:["en route","burgers"],nr:"Portland to Seattle (I-5)",hrs:"Not checked",hs:"u",ll:[46.4390,-122.8490],q:"Mrs. Beesley's Burgers Toledo WA"},
+ {id:"rt-calico",addr:"121-B Freeway Dr, Mount Vernon, WA",c:"Vancouver",t:"guide",m:"route",title:"Calico Cupboard (Mount Vernon)",blurb:"A bakery and breakfast cafe in Mount Vernon, about halfway to the border.",facts:["Seattle to Vancouver drive"],tags:["en route","bakery"],nr:"Seattle to Vancouver (I-5)",hrs:"Not checked",hs:"u",ll:[48.4200,-122.3340],q:"Calico Cupboard Mount Vernon WA"},
+ {id:"rt-skagit",addr:"18042 State Route 20, Burlington, WA",c:"Vancouver",t:"guide",m:"route",title:"Skagit's Own Fish Market",blurb:"A fish market and fresh seafood stop in the Skagit Valley.",facts:["Seattle to Vancouver drive"],tags:["en route","seafood"],nr:"Seattle to Vancouver (I-5)",hrs:"Not checked",hs:"u",ll:[48.4350,-122.3350],q:"Skagit's Own Fish Market"},
+ {id:"rt-fairhaven",addr:"Fairhaven Historic District, Bellingham, WA",c:"Vancouver",t:"guide",m:"route",title:"Fairhaven and Chuckanut Drive (Bellingham)",blurb:"A historic bookshop-and-cafe neighborhood and a scenic detour road near Bellingham.",facts:["Seattle to Vancouver drive"],tags:["en route","walk"],nr:"Seattle to Vancouver (I-5)",hrs:"Not checked",hs:"u",ll:[48.7220,-122.5100],q:"Fairhaven Bellingham Chuckanut Drive"},
+ {id:"rt-mallard",addr:"1323 Railroad Ave, Bellingham, WA",c:"Vancouver",t:"guide",m:"route",title:"Mallard Ice Cream (Bellingham)",blurb:"A local ice cream stop in Bellingham, the last good stop before the border.",facts:["Seattle to Vancouver drive"],tags:["en route","dessert"],nr:"Seattle to Vancouver (I-5)",hrs:"Not checked",hs:"u",ll:[48.7500,-122.4780],q:"Mallard Ice Cream Bellingham"}
+];
+
+/* Fix a stray expression used above for Saigon Deli's longitude */
+OPTIONS.forEach(function(o){ if (o.id === "sea-saigondeli") o.ll = [47.5994,-122.3162]; });
+
+var ANCHORS = [
+ {k:"h-sea",l:"Hyatt at Olive 8 (Seattle)",ll:[47.6139,-122.3329]},
+ {k:"h-sea2",l:"Courtyard Pioneer Square (Seattle)",ll:[47.6030,-122.3333]},
+ {k:"a-pike",l:"Pike Place Market / Seattle Aquarium",ll:[47.6097,-122.3425]},
+ {k:"a-center",l:"Seattle Center (Chihuly, Pacific Science Center)",ll:[47.6200,-122.3510]},
+ {k:"a-isd",l:"International District / Little Saigon (Seattle)",ll:[47.5990,-122.3240]},
+ {k:"h-van",l:"Sandman Signature (Vancouver)",ll:[49.2790,-123.1112]},
+ {k:"a-gastown",l:"Gastown (Vancouver)",ll:[49.2845,-123.1089]},
+ {k:"a-robson",l:"Robson Square / downtown Vancouver",ll:[49.2825,-123.1217]},
+ {k:"a-stanley",l:"Stanley Park (Aquarium, Astra Lumina)",ll:[49.3009,-123.1308]},
+ {k:"a-granville",l:"Granville Island",ll:[49.2707,-123.1340]},
+ {k:"a-science",l:"Science World",ll:[49.2734,-123.1038]},
+ {k:"a-ubc",l:"UBC (Museum of Anthropology)",ll:[49.2694,-123.2594]},
+ {k:"a-grouse",l:"Grouse Mountain",ll:[49.3810,-123.0830]},
+ {k:"a-richmond",l:"Richmond",ll:[49.1745,-123.1360]}
+];
+
+/* Day-by-day base, read off the three hotel bookings */
+var TRIP = [
+ {d:D(20),base:"Drive Portland to Seattle. Hyatt at Olive 8.",city:"Seattle"},
+ {d:D(21),base:"Seattle. Hyatt at Olive 8.",city:"Seattle"},
+ {d:D(22),base:"Check out, drive Seattle to Vancouver. Sandman Signature.",city:"Vancouver"},
+ {d:D(23),base:"Vancouver. Sandman Signature.",city:"Vancouver"},
+ {d:D(24),base:"Vancouver. Christmas Eve.",city:"Vancouver"},
+ {d:D(25),base:"Vancouver. Christmas Day.",city:"Vancouver"},
+ {d:D(26),base:"Vancouver. Boxing Day.",city:"Vancouver"},
+ {d:D(27),base:"Vancouver.",city:"Vancouver"},
+ {d:D(28),base:"Vancouver. Last night at the Sandman.",city:"Vancouver"},
+ {d:D(29),base:"Check out, drive Vancouver to Seattle. Courtyard Pioneer Square.",city:"Seattle"},
+ {d:D(30),base:"Check out, drive home to Beaverton.",city:"Seattle"}
+];
+var SLOTS = [
+ {k:"morning",l:"Morning",s:[9,0],e:[11,0]},
+ {k:"midday",l:"Midday",s:[12,0],e:[13,30]},
+ {k:"afternoon",l:"Afternoon",s:[14,0],e:[16,30]},
+ {k:"evening",l:"Evening",s:[18,0],e:[20,0]}
+];
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var TABS = [["do","Things to do"],["eat","Eat"],["guide","Guide"],["cal","Calendar"],["who","Who voted"]];
+var MEALS = [["dinner","Family dinners"],["special","Special seafood and sushi"],["quick","Quick bites"],["stop","Lunch stops"]];
+var GUIDE_SECS = [["coffee","Morning coffee and bakeries"],["brew","Breweries"],["route","On the drives"]];
+var VAL = {want:"Want",maybe:"Maybe",skip:"Skip"};
+var HB = {c:"Hours confirmed",r:"Hours: confirm",u:"Hours not checked"};
+
+/* ---------- state ---------- */
+var db = null, mcp = null, canWrite = true, round = 1;
+var votes = new Map(), doneMap = new Map(), pins = new Map(), ideas = [];
+var me = "", mode = "choose", tab = "do", cityF = "all", mealF = "all", cuisF = "all", vegF = false, hideDone = true;
+var anchor = "", gps = null, pending = new Set(), confirmReset = false, loadedVotes = false;
+var openPin = "", pinDraft = {}, syncOpen = false, syncing = false;
+
+function lsGet(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+function el(tag, props){
+  var e = document.createElement(tag);
+  props = props || {};
+  Object.keys(props).forEach(function(k){
+    var v = props[k];
+    if (v === false || v == null) return;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  });
+  for (var i = 2; i < arguments.length; i++){
+    var kids = [].concat(arguments[i]);
+    kids.forEach(function(c){
+      if (c == null || c === false) return;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+  }
+  return e;
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 4500);
+}
+function setNotice(msg){
+  var n = document.getElementById("notice");
+  if (msg){ n.textContent = msg; n.hidden = false; } else { n.hidden = true; }
+}
+
+/* ---------- data helpers ---------- */
+function ideaItems(){
+  return ideas.map(function(i){
+    return {id:"i-"+i.id, ideaId:i.id, by:i.by, c:i.city, t: i.kind === "eat" ? "eat" : "head", m: i.kind === "eat" ? "dinner" : undefined, cuis:"", title:i.title,
+      blurb:i.note || "Added by the family.", facts:[], tags:["added by "+i.by], when:"", rain:"", hrs:"Not checked", hs:"u", q:i.title+" "+(i.city==="Either"?"":i.city)};
+  });
+}
+function allItems(){ return OPTIONS.concat(ideaItems()); }
+function isVoted(it){ return it.t === "head" || it.t === "eat"; }
+function itemById(id){ var a = allItems(); for (var i=0;i<a.length;i++) if (a[i].id === id) return a[i]; return null; }
+function voteKey(optId, person){ return "r"+round+"__"+person+"__"+optId; }
+function votesFor(optId){
+  var out = {want:[],maybe:[],skip:[]};
+  votes.forEach(function(d){ if (d.round === round && d.opt === optId && out[d.v]) out[d.v].push(d.person); });
+  Object.keys(out).forEach(function(k){ out[k].sort(function(a,b){ return PEOPLE.indexOf(a) - PEOPLE.indexOf(b); }); });
+  return out;
+}
+function scoreOf(optId){ var v = votesFor(optId); return v.want.length*2 + v.maybe.length - v.skip.length; }
+function myVote(optId){
+  if (!me) return "";
+  var d = votes.get(voteKey(optId, me));
+  return d && d.round === round ? d.v : "";
+}
+function votedCount(person, items){
+  var n = 0;
+  items.forEach(function(it){ if (!isVoted(it)) return; var d = votes.get(voteKey(it.id, person)); if (d && d.round === round) n++; });
+  return n;
+}
+function dowOf(ds){ var p = ds.split("-"); return new Date(+p[0], +p[1]-1, +p[2]).getDay(); }
+function closedOn(it, ds){
+  var c = it.cl; if (!c) return false;
+  if (c.d && c.d.indexOf(ds) >= 0) return true;
+  if (c.w && c.w.indexOf(dowOf(ds)) >= 0) return true;
+  return false;
+}
+function dayLabel(ds){ var p = ds.split("-"); return DOW[dowOf(ds)] + " Dec " + (+p[2]); }
+function slotLabel(k){ for (var i=0;i<SLOTS.length;i++) if (SLOTS[i].k === k) return SLOTS[i].l.toLowerCase(); return k; }
+function currentLL(){
+  if (anchor === "gps" && gps) return gps;
+  for (var i=0;i<ANCHORS.length;i++) if (ANCHORS[i].k === anchor) return ANCHORS[i].ll;
+  return null;
+}
+function miles(a, b){
+  var R = 3958.8, rad = Math.PI/180;
+  var dLat = (b[0]-a[0])*rad, dLng = (b[1]-a[1])*rad;
+  var x = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function distOf(it){
+  var here = currentLL();
+  if (!here || !it.ll) return null;
+  return miles(here, it.ll);
+}
+function distText(d){ return d < 0.15 ? "under 0.2 mi" : d.toFixed(d < 10 ? 1 : 0) + " mi"; }
+
+/* ---------- storage: Google Sheet via Apps Script ---------- */
+var API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+var DEMO = API_URL.indexOf("PASTE_") === 0;
+var lastWrite = 0, writeCount = 0;
+function makeDb(){
+  function send(op, path, data){
+    if (DEMO) return Promise.resolve();
+    lastWrite = Date.now(); writeCount++;
+    return fetch(API_URL, {method:"POST", body: JSON.stringify({op:op, path:path, data:data})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || "save failed"); })
+      .finally(function(){ lastWrite = Date.now(); });
+  }
+  function apply(path, data){
+    var parts = path.split("/"), col = parts[0], id = parts[1];
+    var target = col === "votes" ? votes : col === "done" ? doneMap : col === "pins" ? pins : null;
+    if (col === "meta"){ if (data && typeof data.round === "number"){ round = data.round; confirmReset = false; } return; }
+    if (col === "ideas"){
+      ideas = ideas.filter(function(i){ return i.id !== id; });
+      if (data) ideas.push({id:id, title:String(data.title||""), city:String(data.city||"Either"), kind:String(data.kind||"do"), note:String(data.note||""), by:String(data.by||"Someone"), ts:data.ts||Date.now()});
+      return;
+    }
+    if (!target) return;
+    if (data) target.set(id, data); else target.delete(id);
+  }
+  function doc(path){
+    return {
+      set: function(data){ apply(path, data); render(); return send("set", path, data); },
+      delete: function(){ apply(path, null); render(); return send("delete", path); }
+    };
+  }
+  return { doc: doc, collection: function(name){
+    return { add: function(data){ var id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); return doc(name + "/" + id).set(data); } };
+  }};
+}
+async function pollOnce(){
+  var started = Date.now();
+  var r = await fetch(API_URL + "?t=" + started);
+  var j = await r.json();
+  if (started < lastWrite || writeCount < 0) return;  // a save happened meanwhile; next poll will be fresher
+  var v = new Map(); Object.keys(j.votes || {}).forEach(function(k){ v.set(k, j.votes[k]); }); votes = v;
+  var d = new Map(); Object.keys(j.done || {}).forEach(function(k){ d.set(k, j.done[k]); }); doneMap = d;
+  var p = new Map(); Object.keys(j.pins || {}).forEach(function(k){ var x = j.pins[k]; if (x && x.date) p.set(k, x); }); pins = p;
+  ideas = Object.keys(j.ideas || {}).map(function(k){ var x = j.ideas[k] || {}; return {id:k, title:String(x.title||""), city:String(x.city||"Either"), kind:String(x.kind||"do"), note:String(x.note||""), by:String(x.by||"Someone"), ts:x.ts||0}; })
+    .filter(function(i){ return i.title; }).sort(function(a,b){ return a.ts - b.ts; });
+  var m = j.meta && j.meta.state, rr = m && typeof m.round === "number" ? m.round : 1;
+  if (rr !== round){ round = rr; confirmReset = false; }
+  loadedVotes = true; setNotice("");
+  render();
+}
+
+/* ---------- writes ---------- */
+async function setVote(optId, v){
+  if (!db || !me){ toast(me ? "Votes can't be saved right now." : "Pick who is voting first."); return; }
+  var key = voteKey(optId, me);
+  if (pending.has(key)) return;
+  pending.add(key);
+  try {
+    var ref = db.doc("votes/" + key);
+    if (myVote(optId) === v) await ref.delete();
+    else await ref.set({round: round, person: me, opt: optId, v: v});
+  } catch(e){ toast("Couldn't save that. Check your internet and try again."); }
+  finally { pending.delete(key); }
+}
+async function toggleDone(optId){
+  if (!db){ toast("Can't save right now."); return; }
+  var key = "d:" + optId;
+  if (pending.has(key)) return;
+  pending.add(key);
+  try {
+    var ref = db.doc("done/" + optId);
+    if (doneMap.has(optId)) await ref.delete();
+    else await ref.set({done:true, by: me || "", ts: Date.now()});
+  } catch(e){ toast("Couldn't save that."); }
+  finally { pending.delete(key); }
+}
+async function savePin(optId, date, slot){
+  if (!db){ toast("Can't save right now."); return; }
+  try {
+    await db.doc("pins/" + optId).set({date: date, slot: slot, by: me || "", ts: Date.now()});
+    openPin = ""; render();
+    var it = itemById(optId);
+    if (it && closedOn(it, date)) toast("Pinned, but it is closed that day. See the warning.");
+  } catch(e){ toast("Couldn't pin that."); }
+}
+async function unpin(optId){
+  if (!db) return;
+  try { await db.doc("pins/" + optId).delete(); } catch(e){ toast("Couldn't unpin."); }
+}
+async function newRound(){
+  if (!db) return;
+  try { await db.doc("meta/state").set({round: round + 1, startedAt: Date.now()}); confirmReset = false; }
+  catch(e){ toast("Couldn't start a new round."); }
+  render();
+}
+async function addIdea(title, city, kind, note){
+  if (!db){ toast("Can't save right now."); return false; }
+  try { await db.collection("ideas").add({title:title, city:city, kind:kind, note:note, by: me || "Someone", ts: Date.now()}); return true; }
+  catch(e){ toast("Couldn't add that idea."); return false; }
+}
+async function removeIdea(id){
+  if (!db) return;
+  try { await db.doc("ideas/" + id).delete(); } catch(e){ toast("Couldn't remove it."); }
+}
+
+/* ---------- Google Calendar sync (Dan's view only) ---------- */
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function toIso(date, hm){ return date + "T" + pad2(hm[0]) + ":" + pad2(hm[1]) + ":00"; }
+function unsyncedPins(){
+  var out = [];
+  pins.forEach(function(p, id){ if (!p.synced && itemById(id)) out.push({id:id, pin:p, it:itemById(id)}); });
+  out.sort(function(a,b){ return a.pin.date < b.pin.date ? -1 : a.pin.date > b.pin.date ? 1 : 0; });
+  return out;
+}
+function slotDef(k){ for (var i=0;i<SLOTS.length;i++) if (SLOTS[i].k === k) return SLOTS[i]; return SLOTS[0]; }
+var ST_RE = /\b(\d{2,5}(?:-\d+)?\s+(?:[NSEW]\.?\s+|(?:West|East|North|South)\s+)?[A-Z0-9][\w.'\-]*(?:\s+[A-Z0-9][\w.'\-]*){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Way|Blvd|Dr|Drive|Pl|Place|Hwy|Crescent|Cres)\b\.?(?:\s+(?:[NSEW]|NW|NE|SW|SE)\b)?)/;
+function addrOf(it){
+  if (it.addr) return it.addr;
+  var txt = (it.facts || []).join(" | ");
+  var m = ST_RE.exec(txt);
+  var place = it.c === "Seattle" ? "Seattle, WA" : "Vancouver, BC";
+  if (/Richmond|Steveston/i.test(txt + " " + it.title + " " + (it.q || ""))) place = "Richmond, BC";
+  if (m) return m[1].replace(/\s+/g, " ").trim() + ", " + place;
+  return it.q || (it.title + ", " + place);
+}
+function icsEsc(s){ return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsStamp(date, hm){ return date.replace(/-/g,"") + "T" + pad2(hm[0]) + pad2(hm[1]) + "00"; }
+function buildIcs(){
+  var list = [];
+  pins.forEach(function(p, id){ var it = itemById(id); if (it) list.push({id:id, pin:p, it:it}); });
+  list.sort(function(a,b){ return a.pin.date < b.pin.date ? -1 : a.pin.date > b.pin.date ? 1 : 0; });
+  var now = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  var L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Family trip picks//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Vancouver BC trip picks"];
+  list.forEach(function(x){
+    var s = slotDef(x.pin.slot);
+    var desc = x.it.blurb + (x.it.hrs ? "\nHours: " + x.it.hrs : "") + (x.it.cl && x.it.cl.n ? "\nHeads up: " + x.it.cl.n : "");
+    L.push("BEGIN:VEVENT","UID:"+x.id+"-"+x.pin.date+"@family-trip-picks","DTSTAMP:"+now,
+      "DTSTART:"+icsStamp(x.pin.date, s.s),"DTEND:"+icsStamp(x.pin.date, s.e),
+      "SUMMARY:"+icsEsc(x.it.title),"LOCATION:"+icsEsc(addrOf(x.it)),"DESCRIPTION:"+icsEsc(desc),"END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return {text: L.join("\r\n"), n: list.length};
+}
+function downloadIcs(){
+  var r = buildIcs();
+  if (!r.n){ toast("Nothing pinned yet."); return; }
+  var blob = new Blob([r.text], {type:"text/calendar"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "vancouver-trip-picks.ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast(r.n + " events in the calendar file.");
+}
+
+/* ---------- render: cards ---------- */
+function links(it){
+  return el("div",{class:"links"},
+    el("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.q),target:"_blank",rel:"noopener noreferrer",text:"Open in Maps"}),
+    el("a",{href:"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(it.q),target:"_blank",rel:"noopener noreferrer",text:"See photos"}));
+}
+function pinControl(it){
+  var p = pins.get(it.id);
+  var wrap = el("div",{});
+  var btnText = p ? "Pinned: " + dayLabel(p.date) + ", " + slotLabel(p.slot) + " (change)" : "Pin to a day";
+  var out = [el("button",{type:"button",class:"pinbtn",disabled:!db,onclick:function(){
+      openPin = openPin === it.id ? "" : it.id;
+      pinDraft = {id: it.id, date: p ? p.date : defaultPinDate(it), slot: p ? p.slot : "evening"};
+      render();
+    },text:btnText})];
+  return {btn: out[0], form: openPin === it.id ? pinForm(it, p) : null};
+}
+function defaultPinDate(it){
+  var best = null;
+  TRIP.forEach(function(d){
+    if (best) return;
+    if ((it.c === "Seattle" || it.c === "Vancouver") && d.city !== it.c) return;
+    if (closedOn(it, d.d)) return;
+    best = d.d;
+  });
+  return best || TRIP[0].d;
+}
+function pinForm(it, p){
+  if (pinDraft.id !== it.id) pinDraft = {id: it.id, date: p ? p.date : defaultPinDate(it), slot: p ? p.slot : "evening"};
+  var dsel = el("select",{class:"sel","aria-label":"Day",onchange:function(e){ pinDraft.date = e.target.value; }});
+  TRIP.forEach(function(t){ var o = el("option",{value:t.d,text:dayLabel(t.d)+" ("+t.city+")"+(closedOn(it,t.d)?" - closed":"")}); if (t.d === pinDraft.date) o.selected = true; dsel.append(o); });
+  var ssel = el("select",{class:"sel","aria-label":"Time of day",onchange:function(e){ pinDraft.slot = e.target.value; }});
+  SLOTS.forEach(function(s){ var o = el("option",{value:s.k,text:s.l}); if (s.k === pinDraft.slot) o.selected = true; ssel.append(o); });
+  var f = el("div",{class:"pinform"}, dsel, ssel,
+    el("button",{type:"button",class:"btn",onclick:function(){ savePin(it.id, pinDraft.date, pinDraft.slot); },text:"Save"}));
+  if (p) f.append(el("button",{type:"button",class:"btn ghost",onclick:function(){ unpin(it.id); openPin = ""; },text:"Unpin"}));
+  f.append(el("button",{type:"button",class:"btn ghost",onclick:function(){ openPin = ""; render(); },text:"Close"}));
+  return f;
+}
+
+var PHOTOS = {"sea-aquarium": ["Seattle Aquarium, 1.JPG", 0], "sea-pacsci": ["Pacific Science Center at night 04.jpg", 0], "sea-lanterns": ["Zebra at Woodland Park Zoo, Seattle WA.jpg", 1], "sea-pike": ["Blown Glass for sale in Pike Place Market, Seattle, Washington, 2025.jpg", 0], "sea-chihuly": ["Chihuly Garden and Glass 2014 09.JPG", 1], "sea-burke": ["Raccoon skeleton (Procyon lotor) Burke Museum Seattle.jpg", 1], "van-vandusen": ["Festival of Lights (16077130615).jpg", 0], "van-canyon": ["Canyon Lights 2012 @ Capilano Suspension Bridge (8257318390).jpg", 0], "van-astra": ["Vancouver (BC, Canada), Stanley Park -- 2022 -- 1981.jpg", 1], "van-aquarium": ["Vancouver Aquarium (51683540664).jpg", 0], "van-science": ["Science World, Vancouver, south view 20240901 3.jpg", 0], "van-moa": ["UBC Museum of Anthropology 12.jpg", 0], "van-grouse": ["Grouse Mountain Gondola, Vancouver (205099564).jpg", 0], "van-grouse-ski": ["Grouse mountain (ski runs close up).JPG", 0], "van-robson": ["Robson Square Ice Rink (15899473047).jpg", 0], "van-boxing": ["Roots - Tsawwassen Mills Outlet Shopping Mall (31947866431).jpg", 1], "van-granville": ["Granville Island Market, Vancouver BC (5946441922).jpg", 0], "van-beaty": ["Beaty Biodiversity Museum 1.jpg", 0], "van-grouse-sled": ["Grouse Mountain cable car skyride (44004745374).jpg", 0], "van-gastown": ["Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1836.jpg", 0], "van-seawall": ["Stanley Park, Vancouver (7889964786).jpg", 0], "rt-megazapper": ["Aerial View of Bellingham, Washington.jpg", 1], "van-korean": ["Korean bibimbap at Food Court TST.jpg", 1], "van-maenam": ["Phat Thai kung Chang Khien street stall.jpg", 1], "van-naam": ["Miso Benny at The Naam (8499605980).jpg", 0], "van-minami": ["Lunch at Minami restaurant in Yaletown, Vancouver (15121556250).jpg", 0], "van-miku": ["Aburi Sushi - Jugemu and Shimbashi AUD18 small - by Julia (3723760076).jpg", 1], "van-fannybay": ["Oysters p1040741.jpg", 1], "van-tojo": ["California Sushi mit Kaviar (26545022496).jpg", 1], "van-japadog": ["Food Vendors in Downtown Vancouver - Japadog.jpg", 0], "van-lees": ["Doughnut.jpg", 1], "van-tacofino": ["Tacofino (13500579844).jpg", 0], "van-pajos": ["Fish and chips plate with peas.jpg", 1], "sea-phobac": ["Seattle, November 2022 - 056.jpg", 0], "sea-meskel": ["Injera, Fasting Food, Ethiopia (11286899826).jpg", 1], "sea-jade": ["Jade Garden Restaurant, Seattle, 2024.jpg", 0], "sea-maneki": ["Seattle - NP Hotel - Maneki 02.jpg", 0], "sea-chowder": ["Seattle, WA (2022) - 195.jpg", 0], "sea-ivars": ["Seatttle - Ivar's Fish Bar 01.jpg", 0], "sea-piroshky": ["Piroshky Piroshky, Seattle (4533566587).jpg", 0], "van-medina": ["Cassoulet - Vancouver BC.jpg", 1], "van-revolver": ["Revolver (26337605018).jpg", 0], "van-thomashaas": ["Croissant In Austria.jpg", 1], "sea-anchorhead": ["Anchorhead Coffee, Seattle (2022) - 06.jpg", 0], "sea-zeitgeist": ["December 2022 - Seattle 55.jpg", 0], "sea-lepanier": ["Le Panier, Seattle (2022) - 04.jpg", 0], "sea-stoup": ["February 2024, Seattle, WA - 125.jpg", 0], "sea-fremont": ["Fremont Brewing Company front.jpg", 0], "van-steamworks": ["Steamworks Brewing Company (3663480916).jpg", 0], "rt-mallard": ["Ice cream in cones.jpg", 1]};
+
+var openInfo = {};
+function photoUrl(f, w){ return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(f.replace(/ /g, "_")) + "?width=" + w; }
+function photoPage(f){ return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/ /g, "_")); }
+function hookOf(it){
+  var s = String(it.blurb || ""), m = /^(.*?[.!?])(\s|$)/.exec(s);
+  if (m) s = m[1];
+  if (s.length > 100) s = s.slice(0, 100).replace(/[\s,;:]+\S*$/, "") + "…";
+  return s;
+}
+function tileIcon(it){ return it.t === "eat" ? "🍽️" : it.m === "coffee" ? "☕" : it.m === "brew" ? "🍺" : it.m === "route" ? "🚗" : "📍"; }
+function photoBox(it){
+  var f = PHOTOS[it.id];
+  var box = el("div",{class:"ph city-" + it.c}, el("div",{class:"tile",text:tileIcon(it)}));
+  if (f){
+    var img = el("img",{src:photoUrl(f[0], 800), alt:"", loading:"lazy", decoding:"async"});
+    img.addEventListener("error", function(){ img.remove(); });
+    box.append(img);
+  }
+  return box;
+}
+function chipsFor(it, max, p){
+  var meta = el("div",{class:"meta"});
+  var d = distOf(it);
+  if (d != null) meta.append(el("span",{class:"tag dist",text:distText(d)+" away"}));
+  if (it.when) meta.append(el("span",{class:"tag when",text:it.when}));
+  if (it.rain) meta.append(el("span",{class:"tag rain",text:it.rain}));
+  if (it.cuis) meta.append(el("span",{class:"tag",text:it.cuis}));
+  if (it.veg) meta.append(el("span",{class:"tag veg",text:"vegan-friendly"}));
+  (it.tags||[]).slice(0, max).forEach(function(tg){ meta.append(el("span",{class:"tag",text:tg})); });
+  if (p) meta.append(el("span",{class:"tag pin",text:"Pinned "+dayLabel(p.date)+", "+slotLabel(p.slot)}));
+  return meta;
+}
+function detailsFor(it){
+  var box = el("div",{class:"more"},
+    (hookOf(it) !== it.blurb) ? el("p",{class:"blurb",text:it.blurb}) : null,
+    (it.facts && it.facts.length) ? el("ul",{class:"facts"}, it.facts.map(function(f){ return el("li",{text:f}); })) : null,
+    el("p",{class:"hrs"}, el("span",{class:"hb "+it.hs,text:HB[it.hs]||HB.u}), it.hrs ? el("span",{text:it.hrs}) : null),
+    (it.cl && it.cl.n) ? el("p",{class:"closure",text:"Heads up: "+it.cl.n}) : null);
+  return box;
+}
+function creditFor(it){
+  var f = PHOTOS[it.id];
+  if (!f) return null;
+  return el("div",{class:"credit"}, f[1] ? "Illustrative photo. " : "Photo: ", el("a",{href:photoPage(f[0]),target:"_blank",rel:"noopener noreferrer",text:"Wikimedia Commons"}));
+}
+function card(it){
+  var voted = isVoted(it);
+  var v = votesFor(it.id), mine = myVote(it.id), isDone = doneMap.has(it.id), p = pins.get(it.id);
+  var open = !!openInfo[it.id];
+  var ph = photoBox(it);
+  ph.append(el("div",{class:"ttl"}, el("h3",{text:it.title})));
+  var body = el("div",{class:"pbody"}, el("p",{class:"hook",text:hookOf(it)}), chipsFor(it, 2, p));
+  if (voted){
+    var vote = el("div",{class:"vote",role:"group","aria-label":"Your vote for "+it.title});
+    [["want","👍 "],["maybe","🤔 "],["skip","👎 "]].forEach(function(kk){
+      var k = kk[0];
+      vote.append(el("button",{type:"button","data-v":k,"aria-pressed":mine===k?"true":"false",disabled:!canWrite || !db,onclick:function(){ setVote(it.id,k); },text:kk[1]+VAL[k]}));
+    });
+    body.append(vote);
+    if (mode === "trip") body.append(el("button",{type:"button",class:"donebtn","aria-pressed":isDone?"true":"false",disabled:!db,onclick:function(){ toggleDone(it.id); },text:isDone?"Done":"Mark done"}));
+    if (mode === "trip" || mine){
+      var tally = el("div",{class:"tally"});
+      ["want","maybe","skip"].forEach(function(k){
+        v[k].forEach(function(pn){ tally.append(el("span",{class:"t "+k}, el("i",{class:"p-"+pn,text:pn.charAt(0)}), VAL[k]+": "+pn)); });
+      });
+      if (v.want.length + v.maybe.length + v.skip.length) tally.append(el("span",{class:"score",text:"Score "+scoreOf(it.id)}));
+      body.append(tally);
+    } else {
+      body.append(el("div",{class:"small",text:"Vote to see what the others picked."}));
+    }
+  }
+  body.append(el("button",{type:"button",class:"morebtn","aria-expanded":open?"true":"false",onclick:function(){ openInfo[it.id] = !openInfo[it.id]; render(); },text:open ? "Less info ▴" : "More info and photos ▾"}));
+  if (open){
+    var more = detailsFor(it);
+    if (p && closedOn(it, p.date)) more.append(el("p",{class:"conflict",text:"Pinned for "+dayLabel(p.date)+", but it is closed that day. Pick another day."}));
+    var pc = pinControl(it);
+    var acts = el("div",{class:"actions"}, pc.btn,
+      el("a",{class:"photolink",href:"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(it.q),target:"_blank",rel:"noopener noreferrer",text:"📷 More photos"}),
+      el("a",{class:"photolink",href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(it.q),target:"_blank",rel:"noopener noreferrer",text:"🗺️ Map"}));
+    more.append(acts);
+    if (pc.form) more.append(pc.form);
+    var cr = creditFor(it); if (cr) more.append(cr);
+    if (it.ideaId && db){
+      more.append(el("div",{class:"small"}, "Added by "+it.by+". ",
+        el("button",{type:"button",class:"btn ghost",style:"min-height:30px;padding:2px 10px",onclick:function(){ removeIdea(it.ideaId); },text:"Remove"})));
+    }
+    body.append(more);
+  }
+  return el("article",{class:"card pc" + (isDone ? " is-done" : ""), id:"c-"+it.id}, ph, body);
+}
+
+/* ---------- quick vote (one card at a time) ---------- */
+var qv = {open:false, ids:[], i:0, info:false};
+function openQv(){
+  if (!me){ toast("Tap your name at the top first."); return; }
+  var ids = allItems().filter(function(it){ return isVoted(it) && !myVote(it.id); }).map(function(it){ return it.id; });
+  if (!ids.length){ toast("You have voted on everything. Nice!"); return; }
+  qv = {open:true, ids:ids, i:0, info:false};
+  document.body.style.overflow = "hidden";
+  renderQv();
+}
+function closeQv(){
+  qv.open = false; document.body.style.overflow = "";
+  var o = document.getElementById("qv"); if (o) o.remove();
+  render();
+}
+function qvVote(k){
+  var id = qv.ids[qv.i]; if (!id) return;
+  if (myVote(id) !== k) setVote(id, k);
+  qv.i++; qv.info = false; renderQv();
+}
+function qvBack(){ if (qv.i > 0){ qv.i--; qv.info = false; renderQv(); } }
+function renderQv(){
+  var o = document.getElementById("qv");
+  if (!o){ o = el("div",{id:"qv",role:"dialog","aria-modal":"true","aria-label":"Quick vote"}); document.body.append(o); }
+  o.textContent = "";
+  var total = qv.ids.length, finished = qv.i >= total;
+  o.append(el("div",{class:"qv-top"}, el("strong",{text:"Voting as "+me}),
+    el("span",{class:"qv-count",text:finished ? "All done" : (qv.i+1)+" of "+total}),
+    el("button",{type:"button",class:"btn ghost",onclick:closeQv,text:finished ? "Close" : "Save and close"})));
+  o.append(el("div",{class:"qv-bar"}, el("i",{style:"width:"+Math.round(100*Math.min(qv.i,total)/total)+"%"})));
+  if (finished){
+    o.append(el("div",{class:"qv-done"}, el("h2",{text:"All done, "+me+"! 🎉"}), el("p",{text:"You voted on all "+total+" cards. Thank you!"}),
+      el("button",{type:"button",class:"btn",onclick:closeQv,text:"See the full list"})));
+    return;
+  }
+  var it = itemById(qv.ids[qv.i]);
+  var card2 = el("div",{class:"qv-card"}, photoBox(it), el("h2",{text:it.title}), el("p",{class:"hook",text:hookOf(it)}), chipsFor(it, 3, null),
+    el("div",{class:"qv-vote"},
+      el("button",{type:"button",class:"q-skip",onclick:function(){ qvVote("skip"); },text:"👎 Skip"}),
+      el("button",{type:"button",class:"q-maybe",onclick:function(){ qvVote("maybe"); },text:"🤔 Maybe"}),
+      el("button",{type:"button",class:"q-want",onclick:function(){ qvVote("want"); },text:"👍 Want"})),
+    el("div",{class:"qv-hint",text:"Swipe right for Want, left for Skip"}),
+    el("div",{class:"row"},
+      el("button",{type:"button",class:"morebtn",onclick:function(){ qv.info = !qv.info; renderQv(); },text:qv.info ? "Less info ▴" : "More info ▾"}),
+      qv.i > 0 ? el("button",{type:"button",class:"morebtn",style:"margin-left:auto",onclick:qvBack,text:"← Back"}) : null));
+  if (qv.info){
+    var d = detailsFor(it);
+    d.append(el("a",{class:"photolink",href:"https://www.google.com/search?tbm=isch&q="+encodeURIComponent(it.q),target:"_blank",rel:"noopener noreferrer",text:"📷 More photos"}));
+    var cr = creditFor(it); if (cr) d.append(cr);
+    card2.append(d);
+  }
+  var sx = null, sy = null;
+  card2.addEventListener("touchstart", function(e){ var t0 = e.changedTouches[0]; sx = t0.clientX; sy = t0.clientY; }, {passive:true});
+  card2.addEventListener("touchend", function(e){
+    if (sx == null) return;
+    var t1 = e.changedTouches[0], dx = t1.clientX - sx, dy = t1.clientY - sy; sx = null;
+    if (Math.abs(dx) > 90 && Math.abs(dy) < 60) qvVote(dx > 0 ? "want" : "skip");
+  }, {passive:true});
+  o.append(card2);
+  o.scrollTop = 0;
+}
+document.addEventListener("keydown", function(e){
+  if (!qv.open || qv.i >= qv.ids.length) return;
+  if (e.key === "ArrowRight") qvVote("want");
+  else if (e.key === "ArrowLeft") qvVote("skip");
+  else if (e.key === "ArrowDown") qvVote("maybe");
+  else if (e.key === "Escape") closeQv();
+});
+function howto(){
+  return el("div",{class:"howto"}, el("b",{text:"How to vote:"}),
+    el("span",{text:"1) tap your name  2) tap 👍 Want, 🤔 Maybe or 👎 Skip  3) tap \"More info and photos\" for details."}),
+    el("button",{type:"button",class:"btn qv",onclick:openQv,text:"▶ Quick vote, one at a time"}));
+}
+
+function cityOrder(list){
+  var base = ["Seattle","Vancouver"];
+  if (currentLL()){
+    var best = {};
+    base.forEach(function(c){ var m = 1e9; list.forEach(function(it){ if (it.c === c){ var d = distOf(it); if (d != null && d < m) m = d; } }); best[c] = m; });
+    base.sort(function(a,b){ return best[a] - best[b]; });
+  }
+  return base.concat(["Either"]);
+}
+function cityOk(it){ return cityF === "all" || it.c === cityF || it.c === "Either"; }
+function sortItems(list){
+  if (currentLL()){
+    list.sort(function(a,b){ var da = distOf(a), dbb = distOf(b); return (da == null ? 1e9 : da) - (dbb == null ? 1e9 : dbb); });
+  }
+  return list;
+}
+function section(main, title, intro, list){
+  if (!list.length) return;
+  main.append(el("h2",{class:"section-h",text:title}));
+  if (intro) main.append(el("p",{class:"section-p",text:intro}));
+  var g = el("div",{class:"cards"});
+  sortItems(list).forEach(function(it){ g.append(card(it)); });
+  main.append(g);
+}
+
+/* ---------- render: tabs ---------- */
+function renderDo(main){
+  var items = allItems().filter(function(it){ return it.t === "head" && cityOk(it) && !(mode === "trip" && hideDone && doneMap.has(it.id)); });
+  var extras = allItems().filter(function(it){ return it.t === "extra" && cityOk(it); });
+  main.append(howto());
+  if (mode === "trip") items.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
+  if (!items.length && !extras.length){ main.append(el("div",{class:"empty",text:"Nothing matches that filter."})); return; }
+  cityOrder(items).forEach(function(city){
+    var list = items.filter(function(it){ return it.c === city; });
+    var title = city === "Either" ? "Added by the family" : city + ": things to do";
+    var intro = city === "Seattle" ? "Vote on these. Anything with plenty of Wants gets pinned to a day." : "";
+    if (mode === "trip"){ intro = ""; }
+    if (mode === "trip" && city === "Seattle") { /* keep order by score inside each city */ }
+    section(main, title, intro, list);
+  });
+  section(main, "Nearby extras (no vote needed)", "Little add-ons that sit next to the main picks. Pin any that sound good.", extras);
+}
+function renderEat(main){
+  var all = allItems().filter(function(it){ return it.t === "eat" && cityOk(it); });
+  var items = all.filter(function(it){
+    if (mealF !== "all" && it.m !== mealF) return false;
+    if (cuisF !== "all" && it.cuis !== cuisF) return false;
+    if (vegF && !it.veg) return false;
+    if (mode === "trip" && hideDone && doneMap.has(it.id)) return false;
+    return true;
+  });
+  main.append(el("p",{class:"section-p",text:"Vote on places, not nights. The top-voted places become our dinners and lunches, and we pin them to days later. Quick bites and lunch stops are casual extras, not family dinner slots."}));
+
+  if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches those filters."})); return; }
+  cityOrder(items).forEach(function(city){
+    MEALS.forEach(function(mm){
+      var list = items.filter(function(it){ return it.c === city && (it.m || "dinner") === mm[0]; });
+      section(main, (city === "Either" ? "Added by the family" : city) + ": " + mm[1], "", list);
+    });
+  });
+}
+function renderGuide(main){
+  var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it) && (!vegF || it.veg); });
+  main.append(el("p",{class:"section-p",text:"Nobody votes on these. They are here for when you are near one: morning coffee near each hotel, breweries, and stops on the drives. Use the \"We are near\" picker to sort by distance."}));
+  if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches those filters."})); return; }
+  GUIDE_SECS.forEach(function(gs){
+    section(main, gs[1], "", items.filter(function(it){ return it.m === gs[0]; }));
+  });
+}
+function renderWho(main){
+  var items = allItems().filter(function(it){ return isVoted(it) && cityOk(it); });
+  var rows = items.filter(function(it){ var v = votesFor(it.id); return v.want.length + v.maybe.length + v.skip.length > 0; });
+  rows.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
+  main.append(el("h2",{class:"section-h",text:"Who voted for what (round "+round+")"}));
+  var prog = el("p",{class:"section-p"});
+  prog.textContent = PEOPLE.map(function(pn){ return pn + ": " + votedCount(pn, items) + " of " + items.length; }).join("   ");
+  main.append(prog);
+  if (!rows.length){ main.append(el("div",{class:"empty",text:"No votes yet. Vote on the Things to do and Eat tabs and they show up here."})); return; }
+  var tbl = el("table",{class:"vtable"});
+  var head = el("tr",{}, el("th",{text:"Pick"}), PEOPLE.map(function(pn){ return el("th",{text:pn}); }), el("th",{text:"Score"}));
+  tbl.append(el("thead",{}, head));
+  var body = el("tbody",{});
+  rows.forEach(function(it){
+    var v = votesFor(it.id);
+    var tr = el("tr",{}, el("td",{class:"ttl"}, it.title, el("small",{text:it.c+" · "+(it.t === "eat" ? "Eat" : "Do")})));
+    PEOPLE.forEach(function(pn){
+      var k = v.want.indexOf(pn) >= 0 ? "want" : v.maybe.indexOf(pn) >= 0 ? "maybe" : v.skip.indexOf(pn) >= 0 ? "skip" : "none";
+      tr.append(el("td",{}, el("span",{class:"vc "+k,text:k === "none" ? "-" : VAL[k]})));
+    });
+    tr.append(el("td",{text:String(scoreOf(it.id))}));
+    body.append(tr);
+  });
+  tbl.append(body);
+  main.append(tbl);
+}
+function renderCal(main){
+  main.append(el("h2",{class:"section-h",text:"Calendar"}));
+  main.append(el("p",{class:"section-p",text:"Days and hotels come from your three bookings. Pin things from the other tabs and they land here. A red warning means the pinned place is closed that day."}));
+  var g = el("div",{class:"cards"});
+  TRIP.forEach(function(t){
+    var day = el("section",{class:"day"}, el("h3",{text:dayLabel(t.d)+" · "+t.city}), el("p",{class:"base",text:t.base}));
+    var any = false;
+    SLOTS.forEach(function(s){
+      var here = [];
+      pins.forEach(function(p, id){ if (p.date === t.d && p.slot === s.k){ var it = itemById(id); if (it) here.push({it:it,p:p}); } });
+      if (!here.length) return;
+      any = true;
+      var cell = el("div",{});
+      here.forEach(function(h){
+        var closed = closedOn(h.it, t.d);
+        cell.append(el("div",{class:"pinned"},
+          el("strong",{text:h.it.title}),
+          el("span",{class:"hb "+h.it.hs,text:HB[h.it.hs]||HB.u}),
+          
+          closed ? el("span",{class:"conflict",text:"Closed this day"}) : null,
+          el("button",{type:"button",disabled:!db,onclick:function(){ unpin(h.it.id); },text:"Unpin"})));
+      });
+      day.append(el("div",{class:"slot"}, el("div",{class:"sl",text:s.l}), cell));
+    });
+    if (!any) day.append(el("p",{class:"small",style:"margin:4px 0 0",text:"Nothing pinned yet."}));
+    g.append(day);
+  });
+  main.append(g);
+
+  var items = allItems().filter(function(it){ return isVoted(it) && !pins.has(it.id) && scoreOf(it.id) > 0; });
+  items.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
+  main.append(el("h2",{class:"section-h",text:"Top-voted, not pinned yet"}));
+  if (!items.length) main.append(el("p",{class:"small",text:"Nothing yet. Votes with a positive score show up here."}));
+  else {
+    var g2 = el("div",{class:"cards"});
+    items.slice(0,10).forEach(function(it){
+      var pc = pinControl(it);
+      var row = el("div",{class:"card lite"}, el("div",{class:"row"}, el("strong",{text:it.title}), el("span",{class:"small",text:it.c+" · score "+scoreOf(it.id)}), pc.btn));
+      if (pc.form) row.append(pc.form);
+      g2.append(row);
+    });
+    main.append(g2);
+  }
+
+  var sp = el("section",{class:"panel"}, el("h2",{text:"Add to your calendar"}));
+  var npin = 0; pins.forEach(function(p, id){ if (itemById(id)) npin++; });
+  sp.append(el("p",{class:"small",style:"margin-top:0",text:"Downloads a calendar file (.ics) with everything pinned above. Open it on an iPad or Mac and Calendar offers to add the events. Addresses are filled in. If you move a pin later, download it again and delete the old events yourself."}),
+    el("button",{type:"button",class:"btn",disabled:!npin,onclick:downloadIcs,text:npin ? "Download calendar file ("+npin+" events)" : "Pin something first"}));
+  main.append(sp);
+}
+
+/* ---------- render: chrome ---------- */
+function renderBar(){
+  var items = allItems();
+  var who = document.getElementById("who");
+  who.textContent = "";
+  who.append(el("span",{class:"label",text:"Voting as"}));
+  var voteable = items.filter(isVoted);
+  PEOPLE.forEach(function(p){
+    who.append(el("button",{type:"button",class:"chip","aria-pressed":me===p?"true":"false",onclick:function(){ me = p; lsSet("picks-me", p); render(); }},
+      p, el("span",{class:"prog",text:votedCount(p, voteable)+"/"+voteable.length})));
+  });
+  who.append(el("button",{type:"button",class:"btn qvbtn",onclick:openQv,text:"\u25B6 Quick vote"}));
+  var tabs = document.getElementById("tabs"); tabs.textContent = "";
+  TABS.forEach(function(t){
+    tabs.append(el("button",{type:"button","aria-pressed":tab===t[0]?"true":"false",onclick:function(){ tab = t[0]; lsSet("picks-tab", tab); render(); },text:t[1]}));
+  });
+
+  var f = document.getElementById("filters"); f.textContent = "";
+  f.append(el("span",{class:"label",text:"City"}));
+  [["all","Both"],["Seattle","Seattle"],["Vancouver","Vancouver"]].forEach(function(p){
+    f.append(el("button",{type:"button",class:"chip","aria-pressed":cityF===p[0]?"true":"false",onclick:function(){ cityF = p[0]; render(); },text:p[1]}));
+  });
+  f.append(el("div",{class:"seg",role:"group","aria-label":"Mode"},
+    el("button",{type:"button","aria-pressed":mode==="choose"?"true":"false",onclick:function(){ mode = "choose"; lsSet("picks-mode", mode); render(); },text:"Choose"}),
+    el("button",{type:"button","aria-pressed":mode==="trip"?"true":"false",onclick:function(){ mode = "trip"; lsSet("picks-mode", mode); render(); },text:"On the trip"})));
+  if (mode === "trip") f.append(el("label",{class:"small"}, el("input",{type:"checkbox",checked:hideDone,onchange:function(e){ hideDone = e.target.checked; render(); }}), " Hide finished"));
+  if (tab === "eat"){
+    f.append(el("span",{class:"label",style:"margin-left:6px",text:"Food"}));
+    var ms = el("select",{class:"sel","aria-label":"Kind of meal",onchange:function(e){ mealF = e.target.value; render(); }}, el("option",{value:"all",text:"All meals"}));
+    MEALS.forEach(function(m){ var o = el("option",{value:m[0],text:m[1]}); if (mealF === m[0]) o.selected = true; ms.append(o); });
+    var cu = {}; OPTIONS.forEach(function(o){ if (o.t === "eat" && o.cuis) cu[o.cuis] = 1; });
+    var cs = el("select",{class:"sel","aria-label":"Cuisine",onchange:function(e){ cuisF = e.target.value; render(); }}, el("option",{value:"all",text:"All cuisines"}));
+    Object.keys(cu).sort().forEach(function(k){ var o = el("option",{value:k,text:k}); if (cuisF === k) o.selected = true; cs.append(o); });
+    f.append(ms, cs);
+  }
+  if (tab === "eat" || tab === "guide"){
+    f.append(el("label",{class:"small"}, el("input",{type:"checkbox",checked:vegF,onchange:function(e){ vegF = e.target.checked; render(); }}), " Vegan or healthy-friendly only"));
+  }
+  var nr = document.getElementById("nearrow"); nr.textContent = "";
+  if (tab === "do" || tab === "eat" || tab === "guide"){
+    nr.append(el("span",{class:"label",text:"We are near"}));
+    var as = el("select",{class:"sel","aria-label":"Where we are now",onchange:function(e){ anchor = e.target.value; lsSet("picks-anchor", anchor === "gps" ? "" : anchor); render(); }}, el("option",{value:"",text:"Anywhere (default order)"}));
+    if (gps){ var og = el("option",{value:"gps",text:"My location"}); if (anchor === "gps") og.selected = true; as.append(og); }
+    ANCHORS.forEach(function(a){ var o = el("option",{value:a.k,text:a.l}); if (anchor === a.k) o.selected = true; as.append(o); });
+    nr.append(as, el("button",{type:"button",class:"chip",onclick:useMyLocation,text:"Use my location"}));
+    if (currentLL()) nr.append(el("span",{class:"small",text:"Sorted nearest first. Distances are straight-line and approximate."}));
+  }
+}
+function useMyLocation(){
+  try {
+    if (!navigator.geolocation){ toast("This page can't read your location here. Pick a spot from the list instead."); return; }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      gps = [pos.coords.latitude, pos.coords.longitude]; anchor = "gps"; render();
+    }, function(){ toast("Couldn't get your location here. Pick a spot from the list instead."); }, {timeout:8000, maximumAge:60000});
+  } catch(e){ toast("Couldn't get your location here. Pick a spot from the list instead."); }
+}
+function renderMain(){
+  var main = document.getElementById("main");
+  main.textContent = "";
+  if (tab === "do") renderDo(main);
+  else if (tab === "eat") renderEat(main);
+  else if (tab === "guide") renderGuide(main);
+  else if (tab === "cal") renderCal(main);
+  else renderWho(main);
+  document.getElementById("addpanel").hidden = !(tab === "do" || tab === "eat");
+  document.getElementById("roundpanel").hidden = (tab === "cal" || tab === "guide");
+}
+function renderRound(){
+  document.getElementById("roundnum").textContent = String(round);
+  var ctl = document.getElementById("roundctl"); ctl.textContent = "";
+  if (!db){ ctl.append(el("span",{class:"small",text:"Open this page signed in to start a new round."})); return; }
+  if (!confirmReset){
+    ctl.append(el("button",{type:"button",class:"btn ghost",onclick:function(){ confirmReset = true; renderRound(); },text:"Start a new round"}));
+  } else {
+    ctl.append(el("span",{class:"small",text:"Clear everyone's votes for round "+round+"?"}),
+      el("button",{type:"button",class:"btn danger",onclick:newRound,text:"Yes, start round "+(round+1)}),
+      el("button",{type:"button",class:"btn ghost",onclick:function(){ confirmReset = false; renderRound(); },text:"Cancel"}));
+  }
+}
+var renderQueued = false;
+function render(){
+  renderBar(); renderMain(); renderRound();
+}
+
+/* ---------- wiring ---------- */
+document.getElementById("addform").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var t = document.getElementById("add-title").value.trim();
+  if (!t) return;
+  var btn = document.getElementById("add-btn"); btn.disabled = true;
+  var ok = await addIdea(t, document.getElementById("add-city").value, document.getElementById("add-kind").value, document.getElementById("add-note").value.trim());
+  btn.disabled = false;
+  if (ok){
+    document.getElementById("add-title").value = "";
+    document.getElementById("add-note").value = "";
+    document.getElementById("add-status").textContent = "Added. It shows at the bottom of the list.";
+  }
+});
+
+me = lsGet("picks-me"); if (PEOPLE.indexOf(me) < 0) me = "";
+mode = lsGet("picks-mode") === "trip" ? "trip" : "choose";
+var savedTab = lsGet("picks-tab"); if (TABS.some(function(t){ return t[0] === savedTab; })) tab = savedTab;
+var savedAnchor = lsGet("picks-anchor"); if (ANCHORS.some(function(a){ return a.k === savedAnchor; })) anchor = savedAnchor;
+render();
+
+function seedDemo(){
+  var pat = [["want","maybe","skip"],["maybe","want","want"],["want","skip","maybe"],["skip","want","want"]];
+  var list = OPTIONS.filter(isVoted).slice(0, 14);
+  list.forEach(function(it, n){
+    ["Mom","Lucy","Jamie"].forEach(function(pn, j){
+      votes.set(voteKey(it.id, pn), {round:round, person:pn, opt:it.id, v:pat[n % 4][j]});
+    });
+  });
+}
+(function init(){
+  db = makeDb();
+  if (DEMO){
+    seedDemo(); loadedVotes = true;
+    setNotice("PREVIEW: a practice copy. Votes here are not saved and disappear when you reload.");
+    render(); return;
+  }
+  var timer = setTimeout(function(){ if (!loadedVotes) setNotice("Saved votes can't be reached yet. What you see may be out of date."); }, 10000);
+  var failed = 0;
+  function tick(){
+    pollOnce().then(function(){ failed = 0; clearTimeout(timer); }).catch(function(){ if (++failed >= 3) setNotice("Lost the connection to saved votes. Check your internet; it will retry."); });
+  }
+  tick();
+  setInterval(function(){ if (!document.hidden) tick(); }, 5000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) tick(); });
+})();
+</script>
+</body>
+</html>
