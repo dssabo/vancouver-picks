@@ -675,6 +675,7 @@ var PHOTOS = {"sea-aquarium": ["Seattle Aquarium, 1.JPG", 0], "sea-pacsci": ["Pa
 
 var openInfo = {};
 /* PHOTOS[id] = list of [file, illustrative, caption, kind]. file is a Wikimedia Commons name, or "photos/x.jpg" in this repo. kind "map" = not used as the cover. Old single entries [file, ill] are wrapped below. */
+PHOTOS["van-steveston"] = [["photos/van-steveston.jpg", 0, "Steveston Village boardwalk"]];
 PHOTOS["van-market"] = [["photos/van-market.mp4", 0, "Video of the market (from the official site)", "video"], ["photos/van-market-2.mp4", 0, "Official promo video (professionally produced, not live footage)", "gvideo"], ["photos/van-market-map.jpg", 0, "Site map of the market (from the official site)", "map"]];
 Object.keys(PHOTOS).forEach(function(k){ if (typeof PHOTOS[k][0] === "string") PHOTOS[k] = [PHOTOS[k]]; });
 var PHOTO_BASE = /\/preview(\/|\/index\.html)?$/.test(location.pathname) ? "../" : "";
