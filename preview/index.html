@@ -988,7 +988,6 @@ function renderEat(main){
   var all = allItems().filter(function(it){ return it.t === "eat" && cityOk(it); });
   var items = all.filter(function(it){
     if (mealF !== "all" && it.m !== mealF) return false;
-    if (vegF && !it.veg) return false;
     if (mode === "trip" && hideDone && doneMap.has(it.id)) return false;
     return true;
   });
@@ -1003,7 +1002,7 @@ function renderEat(main){
   });
 }
 function renderGuide(main){
-  var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it) && (!vegF || it.veg); });
+  var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it); });
   main.append(el("p",{class:"section-p",text:"Nobody votes on these. They are here for when you are near one: morning coffee near each hotel, breweries, and stops on the drives. Use the \"We are near\" picker to sort by distance."}));
   if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches those filters."})); return; }
   GUIDE_SECS.forEach(function(gs){
@@ -1118,9 +1117,6 @@ function renderBar(){
     var ms = el("select",{class:"sel","aria-label":"Kind of meal",onchange:function(e){ mealF = e.target.value; render(); }}, el("option",{value:"all",text:"All meals"}));
     MEALS.forEach(function(m){ var o = el("option",{value:m[0],text:m[1]}); if (mealF === m[0]) o.selected = true; ms.append(o); });
     f.append(ms);
-  }
-  if (tab === "eat" || tab === "guide"){
-    f.append(el("label",{class:"small"}, el("input",{type:"checkbox",checked:vegF,onchange:function(e){ vegF = e.target.checked; render(); }}), " Vegan or healthy-friendly only"));
   }
   var nr = document.getElementById("nearrow"); nr.textContent = "";
   if (tab === "do" || tab === "eat" || tab === "guide"){
