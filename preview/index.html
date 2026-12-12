@@ -988,7 +988,6 @@ function renderEat(main){
   var all = allItems().filter(function(it){ return it.t === "eat" && cityOk(it); });
   var items = all.filter(function(it){
     if (mealF !== "all" && it.m !== mealF) return false;
-    if (cuisF !== "all" && it.cuis !== cuisF) return false;
     if (vegF && !it.veg) return false;
     if (mode === "trip" && hideDone && doneMap.has(it.id)) return false;
     return true;
@@ -1118,10 +1117,7 @@ function renderBar(){
     f.append(el("span",{class:"label",style:"margin-left:6px",text:"Food"}));
     var ms = el("select",{class:"sel","aria-label":"Kind of meal",onchange:function(e){ mealF = e.target.value; render(); }}, el("option",{value:"all",text:"All meals"}));
     MEALS.forEach(function(m){ var o = el("option",{value:m[0],text:m[1]}); if (mealF === m[0]) o.selected = true; ms.append(o); });
-    var cu = {}; OPTIONS.forEach(function(o){ if (o.t === "eat" && o.cuis) cu[o.cuis] = 1; });
-    var cs = el("select",{class:"sel","aria-label":"Cuisine",onchange:function(e){ cuisF = e.target.value; render(); }}, el("option",{value:"all",text:"All cuisines"}));
-    Object.keys(cu).sort().forEach(function(k){ var o = el("option",{value:k,text:k}); if (cuisF === k) o.selected = true; cs.append(o); });
-    f.append(ms, cs);
+    f.append(ms);
   }
   if (tab === "eat" || tab === "guide"){
     f.append(el("label",{class:"small"}, el("input",{type:"checkbox",checked:vegF,onchange:function(e){ vegF = e.target.checked; render(); }}), " Vegan or healthy-friendly only"));
