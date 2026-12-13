@@ -382,7 +382,7 @@ var HB = {c:"Hours confirmed",r:"Hours: confirm",u:"Hours not checked"};
 /* ---------- state ---------- */
 var db = null, mcp = null, canWrite = true, round = 1;
 var votes = new Map(), doneMap = new Map(), pins = new Map(), ideas = [];
-var me = "", mode = "choose", tab = "do", cityF = "all", mealF = "all", cuisF = "all", vegF = false, hideDone = true;
+var me = "", mode = "choose", tab = "do", cityF = "all", eatSub = "Seattle", mealF = "all", cuisF = "all", vegF = false, hideDone = true;
 var anchor = "", gps = null, pending = new Set(), confirmReset = false, loadedVotes = false;
 var openPin = "", pinDraft = {}, syncOpen = false, syncing = false;
 
@@ -1023,23 +1023,27 @@ function renderDo(main){
   section(main, "Nearby extras (no vote needed)", "Little add-ons that sit next to the main picks. Pin any that sound good.", extras);
 }
 function renderEat(main){
-  var all = allItems().filter(function(it){ return it.t === "eat" && cityOk(it); });
-  var items = all.filter(function(it){
+  var subs = [["Seattle","Seattle"],["Vancouver","Vancouver"],["drive","On the drive"]];
+  var bar = el("div",{class:"seg",role:"group","aria-label":"Eat area",style:"margin:4px 0 12px"});
+  subs.forEach(function(sb){
+    bar.append(el("button",{type:"button","aria-pressed":eatSub===sb[0]?"true":"false",onclick:function(){ eatSub = sb[0]; render(); },text:sb[1]}));
+  });
+  main.append(bar);
+  var items = allItems().filter(function(it){
+    if (it.t !== "eat") return false;
     if (mode === "trip" && hideDone && doneMap.has(it.id)) return false;
-    return true;
+    if (eatSub === "drive") return !!it.rt;
+    return !it.rt && (it.c === eatSub || it.c === "Either");
   });
   items.sort(function(a,b){
     var d = SLOT[a.m || "dinner"] - SLOT[b.m || "dinner"];
     if (d) return d;
     return (a.cuis || "").localeCompare(b.cuis || "") || a.title.localeCompare(b.title);
   });
-  main.append(el("p",{class:"section-p",text:"Vote on places, not nights. The top-voted places become our meals, and we pin them to days later. Each list runs through a day: breakfast and bakeries, then lunch, then dinner, then sweets. Coffee and beer have their own tab."}));
-  if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches those filters."})); return; }
-  cityOrder(items).forEach(function(city){
-    var cname = city === "Either" ? "Added by the family" : city;
-    section(main, cname + ": places to eat", "", items.filter(function(it){ return it.c === city && !it.rt; }));
-    section(main, cname + ": stops on the drive", "", items.filter(function(it){ return it.c === city && it.rt; }));
-  });
+  main.append(el("p",{class:"section-p",text:"Vote on places, not nights. The top-voted places become our meals, and we pin them to days later. The list runs through a day: breakfast and bakeries, then lunch, then dinner, then sweets. Coffee and beer have their own tab."}));
+  if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing here yet."})); return; }
+  var title = eatSub === "drive" ? "Stops on the drive (Seattle to Vancouver)" : eatSub + ": places to eat";
+  section(main, title, "", items);
 }
 function renderGuide(main){
   var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it); });
@@ -1144,8 +1148,8 @@ function renderBar(){
   });
 
   var f = document.getElementById("filters"); f.textContent = "";
-  f.append(el("span",{class:"label",text:"City"}));
-  [["all","Both"],["Seattle","Seattle"],["Vancouver","Vancouver"]].forEach(function(p){
+  if (tab !== "eat") f.append(el("span",{class:"label",text:"City"}));
+  if (tab !== "eat") [["all","Both"],["Seattle","Seattle"],["Vancouver","Vancouver"]].forEach(function(p){
     f.append(el("button",{type:"button",class:"chip","aria-pressed":cityF===p[0]?"true":"false",onclick:function(){ cityF = p[0]; render(); },text:p[1]}));
   });
   f.append(el("div",{class:"seg",role:"group","aria-label":"Mode"},
