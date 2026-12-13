@@ -1050,8 +1050,12 @@ function renderGuide(main){
   var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it); });
   main.append(el("p",{class:"section-p",text:"Nobody votes on these. They are here for when you are near one: coffee shops and breweries. Use the \"We are near\" picker to sort by distance."}));
   if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches those filters."})); return; }
-  GUIDE_SECS.forEach(function(gs){
-    section(main, gs[1], "", items.filter(function(it){ return it.m === gs[0]; }));
+  cityOrder(items).forEach(function(city){
+    var cname = city === "Either" ? "Added by the family" : city;
+    GUIDE_SECS.forEach(function(gs){
+      var list = items.filter(function(it){ return it.c === city && it.m === gs[0]; });
+      if (list.length) section(main, cname + ": " + gs[1].toLowerCase(), "", list);
+    });
   });
 }
 function renderWho(main){
