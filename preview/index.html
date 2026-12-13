@@ -1043,8 +1043,41 @@ function renderEat(main){
   });
   main.append(el("p",{class:"section-p",text:"Vote on places, not nights. The top-voted places become our meals, and we pin them to days later. The list runs through a day: breakfast and bakeries, then lunch, then dinner, then sweets. Coffee and beer have their own tab."}));
   if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing here yet."})); return; }
-  var title = eatSub === "drive" ? "Stops on the drive (Seattle to Vancouver)" : eatSub + ": places to eat";
-  section(main, title, "", items);
+  var AREAS = {
+    Seattle: [
+      ["Pike Place Market", ["sea-biscuit","sea-meesum","sea-lepanier","sea-beechers","sea-chowder","sea-borracho"]],
+      ["Waterfront and downtown", ["sea-ivars","sea-seriouspie"]],
+      ["Capitol Hill", ["sea-danbo","sea-menya","sea-chukis"]],
+      ["International District and Little Saigon", ["sea-maneki","sea-saigondeli","sea-phobac"]],
+      ["Central District", ["sea-meskel"]],
+      ["Fremont", ["sea-localtide"]],
+      ["University Village", ["sea-santouka"]]
+    ],
+    Vancouver: [
+      ["Gastown and Chinatown", ["van-birds","van-phnom"]],
+      ["Downtown, Robson and Yaletown", ["van-medina","van-meatbread","van-korean","van-japadog","van-dinesty","van-tacofino","van-nuba"]],
+      ["Granville Island and South Granville", ["van-lees","van-bin4"]],
+      ["Kitsilano", ["van-thomashaas","van-naam"]],
+      ["Main Street and East Van", ["van-flatbread","van-tevere"]],
+      ["Richmond and Steveston", ["van-rpm","van-longs","van-pajos"]]
+    ]
+  };
+  if (eatSub === "drive"){ section(main, "Stops on the drive (Seattle to Vancouver)", "", items); return; }
+  var used = {};
+  var groups = (AREAS[eatSub] || []).map(function(g){
+    var list = items.filter(function(it){ return g[1].indexOf(it.id) >= 0; });
+    list.forEach(function(it){ used[it.id] = 1; });
+    return {name:g[0], list:list};
+  }).filter(function(g){ return g.list.length; });
+  var rest = items.filter(function(it){ return !used[it.id]; });
+  if (rest.length) groups.push({name:"Other", list:rest});
+  if (currentLL()){
+    groups.sort(function(x,y){
+      function m(g){ var best = 1e9; g.list.forEach(function(it){ var d = distOf(it); if (d != null && d < best) best = d; }); return best; }
+      return m(x) - m(y);
+    });
+  }
+  groups.forEach(function(g){ section(main, eatSub + ": " + g.name, "", g.list); });
 }
 function renderGuide(main){
   var items = allItems().filter(function(it){ return it.t === "guide" && cityOk(it); });
