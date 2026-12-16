@@ -317,7 +317,6 @@ var OPTIONS = [
  {id:"sea-anchorhead",addr:"1600 7th Ave Ste 105, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",cuis:"Coffee",title:"Anchorhead Coffee",blurb:"A downtown specialty roaster in CenturyLink Plaza, a short walk from the Hyatt.",facts:[],tags:["coffee"],nr:"Near the Hyatt",hrs:"Daily 7 am to 6 pm (company site)",hs:"c",ll:[47.6133,-122.3344],q:"Anchorhead Coffee Seattle downtown"},
  {id:"sea-zeitgeist",addr:"171 S Jackson St, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",cuis:"Coffee",title:"Zeitgeist Coffee (Pioneer Square)",blurb:"An art-filled coffeehouse near the Courtyard, since 1997.",facts:[],tags:["coffee","art"],nr:"Near the Courtyard",hrs:"Mon to Sat 6 to 6, Sun 8 to 2 per a recent guide; Zeitgeist's own site shows other hours. Confirm",hs:"r",ll:[47.5999,-122.3313],q:"Zeitgeist Coffee Pioneer Square Seattle"},
  {id:"sea-lepanier",addr:"1902 Pike Pl, Seattle, WA",c:"Seattle",t:"eat",m:"am",cuis:"French bakery",title:"Le Panier (Pike Place)",blurb:"A French bakery by the market, known for croissants and baguettes.",facts:[],tags:["pastries","bakery"],nr:"At Pike Place",hrs:"Open every day 7 am to 5 pm (Le Panier site); closed New Year's Day, other holiday hours not posted",hs:"c",ll:[47.6103,-122.3427],q:"Le Panier bakery Pike Place Seattle"},
- {id:"sea-grandcentral",addr:"214 1st Ave S, Seattle, WA",c:"Seattle",t:"guide",m:"coffee",title:"Grand Central Bakery (Pioneer Square)",blurb:"A bakery and cafe a few blocks from the Courtyard.",facts:["Listings conflict: this Pioneer Square cafe was temporarily closed in 2020 and some sites show it as closed, so confirm it is open before you go"],tags:["bakery","coffee"],nr:"Near the Courtyard",hrs:"Pioneer Square shop looks permanently closed: a 2023 company note lists only Burien, Eastlake, Wedgwood and Wallingford. Older guides still show Mon to Fri 7 to 5",hs:"r",cl:{n:"Likely closed for good. Pick Le Panier, or confirm before going."},ll:[47.6001,-122.3337],q:"Grand Central Bakery Pioneer Square Seattle"},
  /* ---------- GUIDE: breweries ---------- */
  {id:"sea-stoup",addr:"1158 Broadway, Seattle, WA",c:"Seattle",t:"guide",m:"brew",title:"Stoup Brewing (Capitol Hill)",blurb:"The state's largest taproom, with an enclosed kids' play area and toys, so it works for a family afternoon.",facts:["1158 Broadway"],tags:["brewery","kid-friendly"],nr:"Capitol Hill",hrs:"Sun to Thu 12 to 10, Fri and Sat 12 to midnight (Stoup site). Holiday hours not posted",hs:"c",ll:[47.6137,-122.3213],q:"Stoup Brewing Capitol Hill Seattle"},
  {id:"sea-oldstove",addr:"1901 Western Ave Ste A, Seattle, WA",c:"Seattle",t:"guide",m:"brew",title:"Old Stove Brewing (Pike Place MarketFront)",blurb:"A taproom overlooking Elliott Bay, easy to combine with the market.",facts:[],tags:["brewery","view"],nr:"At Pike Place",hrs:"Daily 11 to 10; Dec 24 11 to 4; closed Dec 25 (Pike Place Market vendor page, which also shows a spring/summer hours banner)",hs:"r",cl:{d:[D(25)],n:"Closed Dec 25 per the Market page. Confirm."},ll:[47.6115,-122.3428],q:"Old Stove Brewing Pike Place Seattle"},
@@ -373,7 +372,7 @@ var SLOTS = [
  {k:"evening",l:"Evening",s:[18,0],e:[20,0]}
 ];
 var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-var TABS = [["do","Things to do"],["eat","Eat"],["guide","Coffee and beer"],["cal","Calendar"],["who","Who voted"]];
+var TABS = [["do","Things to do"],["hikes","Hikes"],["eat","Eat"],["guide","Coffee and beer"],["cal","Calendar"],["who","Who voted"]];
 var SLOT = {am:0, lunch:1, dinner:2, sweet:3};
 var GUIDE_SECS = [["coffee","Coffee"],["brew","Beer"]];
 var VAL = {want:"Want",maybe:"Maybe",skip:"Skip"};
@@ -430,6 +429,7 @@ function ideaItems(){
   });
 }
 function allItems(){ return OPTIONS.concat(ideaItems()); }
+function isHike(it){ return it.t === "head" && (it.tags || []).indexOf("hike") >= 0; }
 function isVoted(it){ return it.t === "head" || it.t === "eat"; }
 function itemById(id){ var a = allItems(); for (var i=0;i<a.length;i++) if (a[i].id === id) return a[i]; return null; }
 function voteKey(optId, person){ return "r"+round+"__"+person+"__"+optId; }
@@ -1008,7 +1008,7 @@ function section(main, title, intro, list){
 
 /* ---------- render: tabs ---------- */
 function renderDo(main){
-  var items = allItems().filter(function(it){ return it.t === "head" && cityOk(it) && !(mode === "trip" && hideDone && doneMap.has(it.id)); });
+  var items = allItems().filter(function(it){ return it.t === "head" && !isHike(it) && cityOk(it) && !(mode === "trip" && hideDone && doneMap.has(it.id)); });
   var extras = allItems().filter(function(it){ return it.t === "extra" && cityOk(it); });
   main.append(howto());
   if (mode === "trip") items.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
@@ -1022,6 +1022,16 @@ function renderDo(main){
     section(main, title, intro, list);
   });
   section(main, "Nearby extras (no vote needed)", "Little add-ons that sit next to the main picks. Pin any that sound good.", extras);
+}
+function renderHikes(main){
+  var items = allItems().filter(function(it){ return isHike(it) && cityOk(it) && !(mode === "trip" && hideDone && doneMap.has(it.id)); });
+  main.append(el("p",{class:"section-p",text:"Low-elevation trails that stay snow-free in winter. Vote on the ones that sound good; we pick one or two for a day with dry weather."}));
+  if (mode === "trip") items.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
+  if (!items.length){ main.append(el("div",{class:"empty",text:"Nothing matches that filter."})); return; }
+  cityOrder(items).forEach(function(city){
+    var list = items.filter(function(it){ return it.c === city; });
+    if (list.length) section(main, (city === "Either" ? "Added by the family" : city) + ": hikes", "", list);
+  });
 }
 function renderEat(main){
   var subs = [["Seattle","Seattle"],["Vancouver","Vancouver"],["drive","On the drive"]];
@@ -1195,7 +1205,7 @@ function renderBar(){
     el("button",{type:"button","aria-pressed":mode==="trip"?"true":"false",onclick:function(){ mode = "trip"; lsSet("picks-mode", mode); render(); },text:"On the trip"})));
   if (mode === "trip") f.append(el("label",{class:"small"}, el("input",{type:"checkbox",checked:hideDone,onchange:function(e){ hideDone = e.target.checked; render(); }}), " Hide finished"));
   var nr = document.getElementById("nearrow"); nr.textContent = "";
-  if (tab === "do" || tab === "eat" || tab === "guide"){
+  if (tab === "do" || tab === "hikes" || tab === "eat" || tab === "guide"){
     nr.append(el("span",{class:"label",text:"We are near"}));
     var as = el("select",{class:"sel","aria-label":"Where we are now",onchange:function(e){ anchor = e.target.value; lsSet("picks-anchor", anchor === "gps" ? "" : anchor); render(); }}, el("option",{value:"",text:"Anywhere (default order)"}));
     if (gps){ var og = el("option",{value:"gps",text:"My location"}); if (anchor === "gps") og.selected = true; as.append(og); }
@@ -1216,6 +1226,7 @@ function renderMain(){
   var main = document.getElementById("main");
   main.textContent = "";
   if (tab === "do") renderDo(main);
+  else if (tab === "hikes") renderHikes(main);
   else if (tab === "eat") renderEat(main);
   else if (tab === "guide") renderGuide(main);
   else if (tab === "cal") renderCal(main);
