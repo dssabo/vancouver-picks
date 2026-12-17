@@ -1035,14 +1035,23 @@ function renderDo(main){
   main.append(howto());
   if (mode === "trip") items.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
   if (!items.length && !extras.length){ main.append(el("div",{class:"empty",text:"Nothing matches that filter."})); return; }
-  cityOrder(items).forEach(function(city){
-    var list = items.filter(function(it){ return it.c === city; });
-    var title = city === "Either" ? "Added by the family" : city + ": things to do";
-    var intro = city === "Seattle" ? "Vote on these. Anything with plenty of Wants gets pinned to a day." : "";
-    if (mode === "trip"){ intro = ""; }
-    if (mode === "trip" && city === "Seattle") { /* keep order by score inside each city */ }
-    section(main, title, intro, list);
+  var DO_GROUPS = [
+    ["Christmas lights and evenings", ["van-market","van-vandusen","van-canyon","van-astra","van-steveston"]],
+    ["Big outings (half or full day)", ["van-grouse","van-aquarium","van-granville","van-quay"]],
+    ["Indoors or rainy day", ["van-moa","van-vag","van-bloedel","van-bookcrawl"]],
+    ["Neighbourhood walks", ["van-gastown","van-sunyat","van-seawall","van-mtp-walk"]],
+    ["Active: climbing", ["van-hive-bouldering","van-hive-heights","van-base5"]]
+  ];
+  var used = {};
+  DO_GROUPS.forEach(function(g){
+    var list = [];
+    g[1].forEach(function(id){ items.forEach(function(it){ if (it.id === id && it.c !== "Either"){ list.push(it); used[id] = 1; } }); });
+    if (mode === "trip") list.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
+    section(main, g[0], "", list);
   });
+  var rest = items.filter(function(it){ return !used[it.id] && it.c !== "Either"; });
+  section(main, "More ideas", "", rest);
+  section(main, "Added by the family", "", items.filter(function(it){ return it.c === "Either"; }));
   section(main, "Nearby extras (no vote needed)", "Little add-ons that sit next to the main picks. Pin any that sound good.", extras);
 }
 function renderHikes(main){
