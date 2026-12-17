@@ -1042,6 +1042,7 @@ function renderDo(main){
     ["Neighbourhood walks", ["van-gastown","van-sunyat","van-seawall","van-mtp-walk"]],
     ["Active: climbing", ["van-hive-bouldering","van-hive-heights","van-base5"]]
   ];
+  section(main, "Seattle: things to do", mode === "trip" ? "" : "Vote on these. Anything with plenty of Wants gets pinned to a day.", items.filter(function(it){ return it.c === "Seattle"; }));
   var used = {};
   DO_GROUPS.forEach(function(g){
     var list = [];
@@ -1049,7 +1050,7 @@ function renderDo(main){
     if (mode === "trip") list.sort(function(a,b){ return scoreOf(b.id) - scoreOf(a.id); });
     section(main, g[0], "", list);
   });
-  var rest = items.filter(function(it){ return !used[it.id] && it.c !== "Either"; });
+  var rest = items.filter(function(it){ return !used[it.id] && it.c === "Vancouver"; });
   section(main, "More ideas", "", rest);
   section(main, "Added by the family", "", items.filter(function(it){ return it.c === "Either"; }));
   section(main, "Nearby extras (no vote needed)", "Little add-ons that sit next to the main picks. Pin any that sound good.", extras);
