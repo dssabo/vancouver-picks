@@ -770,6 +770,7 @@ function mkVideo(p, controls){
   var v = el("video",{src:photoSrc(p), poster:posterOf(p), loop:"", playsinline:"", preload:"metadata"});
   v.muted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
   if (controls) v.controls = true;
+  v.addEventListener("timeupdate", function(){ if (v.duration && v.currentTime >= v.duration - 0.6) v._done = true; });
   return v;
 }
 function reduced(){ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
@@ -791,9 +792,18 @@ setInterval(function(){
   document.querySelectorAll(".ph[data-id]").forEach(function(box){
     var imgs = box.querySelectorAll("img,video"); if (imgs.length < 2) return;
     var id = box.getAttribute("data-id");
-    if (!seen[id]){ slideIdx[id] = (slideIdx[id] || 0) + 1; seen[id] = 1; }
+    if (!seen[id]){
+      seen[id] = 1;
+      var cur = box.querySelector(".on");
+      if (cur && cur.tagName === "VIDEO" && !cur._done && (cur._held = (cur._held || 0) + 1) < 24) return;
+      slideIdx[id] = (slideIdx[id] || 0) + 1;
+    }
     var k = slideIdx[id] % imgs.length;
-    imgs.forEach(function(im, i){ im.classList.toggle("on", i === k); });
+    imgs.forEach(function(im, i){
+      var on = i === k;
+      if (on && !im.classList.contains("on") && im.tagName === "VIDEO"){ im._done = false; im._held = 0; try { im.currentTime = 0; im.play && im.play().catch(function(){}); } catch (e) {} }
+      im.classList.toggle("on", on);
+    });
   });
 }, 3000);
 function photoBox(it){
